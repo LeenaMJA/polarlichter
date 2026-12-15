@@ -241,7 +241,40 @@
   </dialog>
   <dialog id="notesDialog" aria-labelledby="notesTitle">
     <form method="dialog"><h2 id="notesTitle">Field notes</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <div id="notebook"></div>
+    <div id="notebook">
+      <div id="noteEditor">
+        <h3 id="noteTarget"></h3><span id="noteStamp"></span>
+        <textarea id="entryText" aria-label="Your field note" placeholder="A clear patch between the clouds…" rows="3" maxlength="2000"></textarea>
+        <div class="note-actions">
+          <button id="writeNote" class="atlas-link"></button><button id="stopEdit">Cancel edit</button>
+        </div>
+        <p id="notePrivacy"></p>
+        <div class="note-actions note-caption"><h3 id="noteCount"></h3>
+          <a href="#" id="exportNotes" class="save" download="Polarlichter-field-notes.txt"><i data-icon="download"></i>Save text</a>
+        </div>
+        <div class="note-actions">
+          <div class="note-actions" id="noteBackups"></div>
+          <button id="restoreNotes" aria-describedby="noteHelp" aria-controls="importPreview">Restore backup</button>
+          <input id="noteFile" hidden type="file" accept=".json,application/json" aria-label="Choose a JSON backup">
+        </div>
+        <p id="noteHelp"></p>
+        <div class="note-actions"><span id="noteStatus" role="status"></span><button id="undoNote" hidden>Undo delete</button></div>
+      </div>
+      <section id="importPreview" aria-labelledby="importTitle" hidden>
+        <h3 id="importTitle" tabindex="-1" aria-describedby="importName importSummary importPolicy">Review backup</h3>
+        <span id="importName" dir="auto"></span>
+        <p id="importSummary" role="status" aria-atomic="true"></p>
+        <p id="importPolicy"></p>
+        <button id="skipChoices" hidden>Skip to restore actions</button>
+        <ol id="importRows" aria-label="Notes in this backup" tabindex="0"></ol>
+        <div class="note-actions">
+          <button id="cancelImport">Cancel</button>
+          <button id="confirmImport" aria-describedby="importSummary"></button>
+        </div>
+      </section>
+      <p id="importError" role="alert" tabindex="-1"></p>
+      <div id="entries"></div>
+    </div>
   </dialog>
   <dialog id="aboutMap" aria-labelledby="mapTitle">
     <form method="dialog"><h2 id="mapTitle">Reading the sky</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
@@ -253,7 +286,7 @@
     <p>Light travels one light-year in a year. Light finder looks for a star above the horizon whose light left closest to the middle of the year you chose. It favours a bright star if two matches are equally close. Distances and departure years are approximate. A distant match can be many years away from your request.</p>
     <h3>Plan an observation</h3>
     <p>Try Search to find a star or planet, or Night path to follow the selected object. Choose Night high to jump to its highest sampled position after dark. Moonless nights compares the hours of darkness without the Moon across a month.</p>
-    <p>Open Jupiter’s moons for a telescope view, or Star trails to make a simulated long exposure. Field notes saves this sky, including your selected object, city and time, in the current browser. Your optional notes stay local.</p>
+    <p>Open Jupiter’s moons for a telescope view, or Star trails to make a simulated long exposure. Field notes saves this sky, including your selected object, city and time, in the current browser. Use Back up JSON to keep a private copy and Restore backup to review it before adding notes.</p>
     <h3>What the map leaves out</h3>
     <p>The chart uses fixed J2000 star positions, city centres and an ideal geometric horizon. Star sizes and the Milky Way glow are illustrative. It includes stars down to magnitude 5.4, even during daylight. It does not model weather, buildings, light pollution, auroras, eclipse shading or individual meteors.</p>
   </dialog>

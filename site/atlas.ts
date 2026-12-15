@@ -272,7 +272,7 @@ export function setupAtlas(events:EventDate[], replayTime:()=>Date, show:(name:s
     if (!active) location.hash = "#atlas";
     else chart.scrollIntoView({block:"center"});
   }
-  const notes=setupNotebook(get("notebook"),entry=>{
+  const notes=setupNotebook(entry=>{
     (get("notesDialog") as HTMLDialogElement).close();
     city=entry.city;
     for(const b of cityButtons) b.setAttribute("aria-pressed",String(b.dataset.city===city));

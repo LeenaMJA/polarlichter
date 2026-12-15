@@ -572,7 +572,30 @@ dialog.wide {max-width:min(93vw,880px)}
 #notebook span {font:12px var(--mono);color:var(--soft)}
 #notebook p {font-size:14px}
 #notebook #noteStatus {font:14px "DM Sans",sans-serif}
-#notePrivacy {color:var(--soft)}
+#notePrivacy,#noteHelp,#importPolicy {color:var(--soft)}
+#notebook {overflow-wrap:anywhere}
+#notebook #noteHelp {margin:0 0 10px}
+#noteBackups a,#exportNotes {min-height:38px}
+#restoreNotes {text-decoration:underline;text-underline-offset:3px}
+#importTitle:focus,#importRows:focus-visible,#importError:focus {outline:2px solid var(--rust);outline-offset:4px}
+#importName {display:block}
+#importRows {margin:16px 0 12px;padding:0 8px 0 30px;max-height:40dvh;overflow:auto;border-block:1px solid var(--ink)}
+#importRows li {padding:14px 0}
+#importRows li+li {border-top:1px solid var(--thin)}
+#importRows li::marker {font:13px var(--mono);color:var(--rust)}
+#importRows span {display:block;margin-top:4px}
+#importRows li>div {margin-top:11px}
+#importRows p {margin:2px 0 8px;white-space:pre-wrap}
+#importRows label {display:inline-flex;align-items:center;gap:9px;min-height:36px;cursor:pointer;font-size:15px;font-weight:600}
+#importRows input {margin:0 0 0 5px;accent-color:var(--rust);width:18px;height:18px;cursor:pointer}
+#importPreview .note-actions {justify-content:space-between}
+#confirmImport {background:var(--ink);color:var(--paper);padding:9px 15px;white-space:normal}
+#writeNote:hover,#confirmImport:hover:enabled {background:var(--rust);color:var(--paper)}
+#skipChoices {font-size:14px;text-decoration:underline;min-height:36px}
+#confirmImport:disabled {background:transparent;color:var(--soft);opacity:1}
+#importError {color:var(--rust);font-weight:600}
+#importError:empty {margin:0}
+#entries article>div {min-width:0}
 .note-actions {font-size:14px;flex-wrap:wrap;gap:6px 14px}
 .note-actions svg {width:16px;height:16px}
 .note-actions button {min-height:36px}

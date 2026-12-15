@@ -47,29 +47,52 @@ function project(alt:number, az:number) {
   return {alt, az, x:-radius*Math.sin(az*radians), y:-radius*Math.cos(az*radians)};
 }
 
+function horizontal(matrix:ReturnType<typeof Rotation_EQJ_HOR>, source:Vector) {
+  const {x,y,z} = RotateVector(matrix, source); // north, west, up
+  return project(Math.atan2(z,Math.hypot(x,y))/radians, (360-Math.atan2(y,x)/radians)%360);
+}
+
+function bodyPosition(id:Body, time:AstroTime, place:Observer) {
+  const eq = Equator(id,time,place,true,true);
+  const {altitude,azimuth} = Horizon(time,place,eq.ra,eq.dec);
+  return project(altitude,azimuth);
+}
+
+// Backups carry stable identifiers. Recover one chart mark from the same
+// projection as the atlas, without calculating the whole sky for every note.
+const byID = new Map(stars.map(star=>[star.id,star]));
+export function noteTarget(id:string, scene:string, instant:number, city:City) {
+  const time = new AstroTime(new Date(instant));
+  const place = observers[city];
+  const body = bodies.find(([key])=>key===id);
+  if (body) return {name:body[0], ...bodyPosition(body[0],time,place)};
+  const star = byID.get(id);
+  if (star) return {name:star.name, ...horizontal(Rotation_EQJ_HOR(time,place),star.position)};
+  if (id===scene && (id==="quadrantids" || id==="perseids")) {
+    const radiant = radiants[id];
+    return {name:radiant.name+" radiant", ...horizontal(Rotation_EQJ_HOR(time,place),radiant.position)};
+  }
+}
+
 export function calculate(date:Date, city:City, scene:string): Sky {
   const time = new AstroTime(date);
   const place = observers[city];
   const matrix = Rotation_EQJ_HOR(time, place);
-  function horizontal(source:Vector) {
-    const {x,y,z} = RotateVector(matrix, source); // north, west, up
-    return project(Math.atan2(z,Math.hypot(x,y))/radians, (360-Math.atan2(y,x)/radians)%360);
-  }
+  const toHorizon = (source:Vector)=>horizontal(matrix,source);
   const points:Target[] = stars.map(({position,...entry}) =>
-    ({...entry,...horizontal(position),type:"star"}));
+    ({...entry,...toHorizon(position),type:"star"}));
   let solar = 0;
   for (const [id,color] of bodies) {
-    const eq = Equator(id,time,place,true,true);
-    const {altitude,azimuth} = Horizon(time,place,eq.ra,eq.dec);
-    if (id === Body.Sun) solar = altitude;
-    points.push({id,name:id,color,mag:0,distance:null,type:"body", ...project(altitude,azimuth)});
+    const pos = bodyPosition(id,time,place);
+    if (id === Body.Sun) solar = pos.alt;
+    points.push({id,name:id,color,mag:0,distance:null,type:"body", ...pos});
   }
   if (scene === "quadrantids" || scene === "perseids") {
     const r = radiants[scene];
     points.push({id:scene,name:r.name+" radiant",type:"radiant",mag:0,distance:null,color:"#ddacff",
-      ...horizontal(r.position)});
+      ...toHorizon(r.position)});
   }
-  return {points, solar, phase:MoonPhase(time), galaxy:galacticPlane.map(horizontal)};
+  return {points, solar, phase:MoonPhase(time), galaxy:galacticPlane.map(toHorizon)};
 }
 
 export function direction(az:number) {
