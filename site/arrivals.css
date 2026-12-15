@@ -1,0 +1,45 @@
+#tail {
+  border-top:3px double var(--ink);
+  border-bottom:1px solid var(--rule);
+  margin-top:20px;
+  padding:17px 0;
+}
+#tail h3 {margin:0}
+.tail-summary, .tail-controls, .tail-labels {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.tail-summary {margin-block:13px; gap:14px}
+.tail-summary svg {width:60%; max-width:300px}
+.tail-ratio {font:14px var(--mono); white-space:nowrap}
+#tailCount {
+  font:italic 500 42px/1 var(--serif);
+  color:var(--rust);
+  letter-spacing:-.04em;
+}
+#tailRest {font-size:14px; color:var(--soft)}
+.tail-controls {gap:3px}
+.tail-controls .bare {height:42px}
+.tail-controls .play {width:40px; height:40px}
+#tailStep {flex:1; min-width:0; height:38px; margin:0 0 0 9px; accent-color:var(--rust)}
+.tail-labels {font:12px/1.45 var(--mono); flex-wrap:wrap; gap:4px 10px; margin-top:8px}
+#tailJump {color:var(--soft)}
+#lateRows [aria-current] {color:var(--rust); font-weight:650}
+@media (prefers-reduced-motion:no-preference) {
+  #tailMarks .tail-new {animation:tail-arrive .55s ease-out}
+  @keyframes tail-arrive {
+    from {fill:var(--paper); stroke:var(--mint); stroke-width:3}
+    to {fill:var(--rust); stroke:var(--rust); stroke-width:1.8}
+  }
+}
+@media (max-width:520px) {
+  .tail-labels {flex-direction:column; align-items:start; gap:2px}
+}
+@media (max-width:460px) {
+  .tail-summary {display:block}
+  .tail-summary>div {display:flex; align-items:baseline; justify-content:space-between}
+  .tail-summary svg {width:100%; margin:8px auto 0}
+  .tail-ratio, #tailRest {font-size:13px}
+  #tailCount {font-size:33px}
+}

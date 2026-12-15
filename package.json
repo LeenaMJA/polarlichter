@@ -1,0 +1,24 @@
+{
+  "name": "polarlichter",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "test": "python3 -B -m unittest discover -s tests -v",
+    "data": "python3 -B -m pipeline",
+    "preview": "python3 -m http.server --bind 127.0.0.1 --directory dist 8000",
+    "test:browser": "node tests/replay.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "esbuild": "0.27.0",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19"
+  }
+}

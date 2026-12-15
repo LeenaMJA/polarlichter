@@ -1,0 +1,87 @@
+/* A night runs from an evening into the following morning. */
+.planner {--free:var(--mint);container-type:inline-size;--plan-shadow:currentColor;--plan-light:var(--paper)}
+.red-light .planner {--free:var(--ink);--plan-shadow:var(--paper);--plan-light:currentColor}
+.plan-top,.plan-title,.plan-heading,#planLimits {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plan-top {padding:12px 0;flex-wrap:wrap}
+.plan-title button {width:36px;height:40px}
+#planPrev svg {transform:rotate(180deg)}
+.planner h3 {margin:5px 0 0;font-size:25px}
+#planBest {font-size:14px;color:var(--rust);min-height:38px}
+#planBest svg,#planJump svg {width:17px;height:17px}
+#planBest:hover {text-decoration:underline;text-underline-offset:4px}
+.plan-columns {display:grid;grid-template-columns:1.6fr minmax(268px,1fr);gap:26px}
+.plan-week,#planDays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.plan-week {text-align:center;margin-bottom:6px}
+.plan-week,#planPlace {font:12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+#planDays {border:solid var(--thin);border-width:1px 0 0 1px;background:
+  linear-gradient(to right,transparent calc(100% - 1px),var(--thin) 0) 0 0 / calc(100% / 7) 100%;
+  box-shadow:inset 0 -1px var(--thin)}
+#planDays button {height:56px;position:relative;display:flex;align-items:center;justify-content:space-between;
+  padding:0 7px 8px;gap:0;border-bottom:1px solid var(--thin);font:14px var(--mono)}
+#planDays button:hover {background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#planDays button[aria-pressed=true] {color:var(--rust);box-shadow:inset 0 0 0 2px var(--rust);background:color-mix(in srgb,var(--rust) 8%,transparent)}
+#planDays button:focus-visible {z-index:1;outline-offset:1px}
+#planDays .plan-moon {width:24px;height:24px}
+.plan-length {position:absolute;bottom:10px;left:8px;right:8px;height:3px;background:var(--thin)}
+.plan-length span,#planBands span {display:block;height:100%;background:var(--free)}
+.planner .plan-key,.planner .plan-note {font-size:13px;color:var(--soft);line-height:1.5}
+.planner .plan-key {margin:10px 0 0}
+.planner .plan-note {margin:19px 0 0;border-top:1px solid var(--rule);padding-top:14px}
+.plan-detail {border-left:1px solid var(--rule);padding-left:24px;align-self:center}
+.plan-heading {justify-content:start;gap:14px}
+#planDisc svg {width:69px}
+#planPhase {font-size:14px;color:var(--soft)}
+#planWindow {margin-top:18px;border-top:1px solid var(--thin);padding-top:19px;font-size:15px}
+#planWindow strong {font:460 38px/1 var(--serif);letter-spacing:-.04em;color:var(--free);margin-right:4px}
+#planWindow span {display:block;font:13px/1.5 var(--mono);margin-top:4px}
+.plan-strip {position:relative;height:36px;margin-top:6px}
+#planBands {background:var(--thin);position:absolute;inset:14px 8px}
+#planBands span {position:absolute}
+#planTime {position:absolute;inset:0;margin:0;appearance:none;background:none;width:100%;height:36px}
+#planTime::-webkit-slider-thumb {appearance:none;width:16px;height:20px;border:2px solid var(--paper);border-radius:0;background:var(--rust)}
+#planTime::-moz-range-thumb {box-sizing:border-box;width:16px;height:20px;border:2px solid var(--paper);border-radius:0;background:var(--rust)}
+#planLimits {font:11px/1.45 var(--mono);color:var(--soft)}
+#planLimits span+span {text-align:right}
+#planChoice {margin:18px 0 11px;font-size:14px;font-weight:560}
+.planner #planJump {background:var(--ink);color:var(--paper);font-size:15px;min-height:44px;width:100%}
+.planner #planJump:hover {background:var(--rust);color:var(--paper)}
+@container (max-width:720px) {
+  #planDays button {padding-inline:4px}
+  #planDays .plan-moon {width:20px;height:20px}
+  .plan-columns {gap:16px}
+  .plan-detail {padding-left:16px}
+}
+@container (max-width:640px) {
+  .plan-columns {display:block}
+  .plan-detail {margin-top:14px;border:0;border-top:1px solid var(--rule);padding:15px 0 0}
+  .plan-heading {gap:11px}
+  #planDisc svg {width:57px}
+  .planner h3 {font-size:23px;margin-top:3px}
+  #planDays button {padding-inline:10px;height:50px}
+  #planDays .plan-moon {width:22px;height:22px}
+  #planWindow {margin-top:11px;padding-top:12px}
+  #planWindow strong {font-size:32px}
+  #planChoice {margin-top:12px}
+  .planner .plan-key {font-size:12px;margin-top:6px}
+  .plan-top {padding:5px 0;gap:0}
+}
+@container (max-width:540px) {
+  .plan-title {width:100%}
+  #planBest {margin:auto;font-size:13px;min-height:34px}
+  #planDays button {padding-inline:5px}
+}
+@container (max-width:385px) {
+  #planDays button {height:52px;flex-direction:column;justify-content:center;gap:1px;
+    padding:1px 0 7px;font:12px/1.2 var(--mono)}
+  #planDays .plan-moon {width:19px;height:19px}
+  .plan-length {bottom:6px;left:6px;right:6px}
+  .plan-week,#planPlace {font-size:11px}
+  #planChoice {font-size:13px}
+}
+#planSave,#planWeekend {min-height:37px;font-size:14px;color:var(--rust)}
+#planWeekend svg {width:16px;height:16px}
+#planSave {display:flex;justify-content:center}
+#planSave:hover,#planWeekend:hover {text-decoration:underline;text-underline-offset:4px}
+@container(max-width:385px) {
+  #planSave,#planWeekend {font-size:13px;gap:5px}
+}
