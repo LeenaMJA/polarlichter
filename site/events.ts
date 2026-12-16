@@ -1,9 +1,11 @@
+import { upcomingPhases, phaseDates } from "./lunar-lab";
+import { newEvents } from "./new-events";
 import { calendar } from "./calendar";
 import { illustrate } from "./plates";
 import { icon } from "./icons";
 
 type Kind = "moon" | "meteor" | "planet";
-type SkyEvent = {
+export type SkyEvent = {
   key: string; title: string; kind: Kind; art: number;
   date: string; start: string; end: string;
   intro: string; story: string; look: string; gear: string;
@@ -16,7 +18,7 @@ const city = (name: string) => `https://www.timeanddate.com/eclipse/in/canada/${
 
 // These are suggested observing sessions in Eastern time, not predicted durations.
 // The offsets also preserve local dates when the file is opened in another zone.
-export const events: SkyEvent[] = [
+const original: SkyEvent[] = [
   {
     key: "transit", title: "Two moons cross Jupiter", kind: "planet", art: 6,
     date: "Dec 17, 2026", start: "2026-12-17T00:25-05:00", end: "2026-12-17T02:40-05:00",
@@ -86,6 +88,8 @@ export const events: SkyEvent[] = [
   },
 ];
 
+export const events = [...original,...newEvents].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+
 const byId = (id: string) => document.getElementById(id)!;
 const dateKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Toronto" });
 const time = new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
@@ -111,12 +115,16 @@ function details(e: SkyEvent, past: boolean) {
       <p>${e.gear}</p>
       <div class="event-actions"><a class="atlas-link" href="#atlas/${e.key}">${icon("orbit")} ${e.key==="transit"?"Replay the transit":"Find in star atlas"}</a>
       ${past ? "" : `<a class="save" download="${e.key}.ics" href="${calendar(e)}">${icon("download")}Save viewing time (.ics)</a>`}
-      </div><div class="sources">Sources ${e.references.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name} ${icon("arrowUpRight")}</a>`).join("")}</div>
+      </div><p><a class="event-learn" href="#learn/${e.kind==="moon"?"moon":e.kind==="meteor"?"meteors":"planets"}">Learn about ${e.kind==="moon"?"Moon phases":e.kind==="meteor"?"meteor showers":"the planets"} ${icon("arrow")}</a></p>
+      <div class="sources">Sources ${e.references.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name} ${icon("arrowUpRight")}</a>`).join("")}</div>
     </div>`;
   illustrate(byId("eventBody"));
+  byId("eventBody").querySelector<HTMLAnchorElement>(".event-learn")!.onclick=()=>{
+    (byId("event") as HTMLDialogElement).close();
+  };
 }
 
-export function setupEvents(show: (id: string) => void, pause: () => void, atlas:(key:string|null)=>void) {
+export function setupEvents(show: (id: string) => void, pause: () => void, atlas:(key:string|null)=>void, learn:(route:string|null)=>void) {
   let kind: Kind | "all" = "all";
   const schedule = byId("schedule");
   const filters = document.querySelectorAll<HTMLButtonElement>("[data-kind]");
@@ -125,6 +133,8 @@ export function setupEvents(show: (id: string) => void, pause: () => void, atlas
   function render() {
     const now = new Date();
     rendered = state(now);
+    byId("nextPhases").hidden=kind==="planet" || kind==="meteor";
+    phaseDates(byId("nextPhases").querySelector<HTMLElement>(".phase-list")!);
     const selected = events.filter(e => kind === "all" || kind === e.kind);
     const past = (e: SkyEvent) => Date.parse(e.end) <= now.getTime();
     const upcoming = selected.filter(e => !past(e));
@@ -165,16 +175,42 @@ export function setupEvents(show: (id: string) => void, pause: () => void, atlas
     }
   };
 
+  function nextNight() {
+    const upcoming=events.find(e=>Date.parse(e.end)>Date.now());
+    const teaser=byId("nextNight");
+    if (!upcoming) {
+      const first=upcomingPhases(new Date())[0];
+      const when=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",dateStyle:"medium"}).format(first.time);
+      teaser.removeAttribute("aria-haspopup");
+      teaser.innerHTML=icon("moon")+'<span><small>Next phase · '+when+'</small><b>'+first.name+'</b></span>'+icon("arrow");
+      teaser.onclick=()=>{location.hash="#learn/moon/"+first.step;};
+      return;
+    }
+    teaser.setAttribute("aria-haspopup","dialog");
+    teaser.innerHTML=art(upcoming)+'<span><small>'+ (Date.parse(upcoming.start)<=Date.now()?"Viewing now":"Up next")+
+      ' · '+upcoming.date+'</small><b>'+upcoming.title+'</b></span>'+icon("arrow");
+    illustrate(teaser);
+    teaser.onclick=()=>{
+      details(upcoming,Date.parse(upcoming.end)<=Date.now());
+      show("event");
+    };
+  }
+
   function route() {
     const guide = inGuide();
     const map = location.hash.split("/")[0] === "#atlas";
-    const routeName = guide ? "events" : map ? "atlas" : "replay";
+    const hash=location.hash.slice(1)||"learn";
+    const section=hash.split("/")[0];
+    const reading=section==="learn" || section==="quizzes";
+    const routeName = reading ? section : guide ? "events" : map ? "atlas" : "replay";
     pause();
     document.querySelector<HTMLDialogElement>("dialog[open]")?.close();
     document.body.classList.toggle("show-events", guide);
     document.body.classList.toggle("show-atlas", map);
     byId("atlas").hidden = !map;
-    byId("history").hidden = guide || map;
+    document.body.classList.toggle("show-learn",reading);
+    byId("history").hidden = reading || guide || map;
+    byId("learning").hidden = !reading;
     byId("guide").hidden = !guide;
     const title = byId("title");
     title.innerHTML = guide ? "Sky <em>events</em>" : map ? "Star <em>atlas</em>" : "Aurora <em>replay</em>";
@@ -184,9 +220,22 @@ export function setupEvents(show: (id: string) => void, pause: () => void, atlas
       else link.removeAttribute("aria-current");
     }
     if (guide) render();
-    atlas(map ? location.hash.split("/")[1] || "" : null);
+    atlas(map ? hash.split("/").slice(1).join("/") : null);
+    learn(reading?hash:null);
+    if (reading) nextNight();
     window.scrollTo(0, 0);
-    if (location.hash) title.focus({preventScroll:true});
+    if (location.hash) (reading?byId("learnTitle"):title).focus({preventScroll:true});
+    if (/^learn[/]moon[/][0246]$/.test(hash)) {
+      const selected=document.querySelector<HTMLElement>(".moonlab-stops button[aria-pressed=true]");
+      selected?.focus({preventScroll:true});
+      byId("demonstration").scrollIntoView({block:"start"});
+    }
+    if (hash==="atlas/patterns" || hash==="atlas/light") {
+      const focus=byId(hash==="atlas/patterns"?"skyQuiz":"lightYear");
+      focus.tabIndex=hash==="atlas/patterns"?-1:0;
+      focus.focus({preventScroll:true});
+      focus.scrollIntoView({block:"center"});
+    }
   }
   // Keep countdowns and the archive current if the tab stays open overnight.
   let rendered = "";
@@ -195,10 +244,21 @@ export function setupEvents(show: (id: string) => void, pause: () => void, atlas
     return dateKey.format(now) + phase.join("");
   }
   function refresh() {
-    if (inGuide() && !document.hidden && !document.querySelector("dialog[open]")
-        && state(new Date()) !== rendered) render();
+    if (document.hidden || document.querySelector("dialog[open]")) return;
+    if (inGuide() && state(new Date())!==rendered) render();
+    if (!byId("learning").hidden) nextNight();
+    for(const list of document.querySelectorAll<HTMLElement>(".phase-list")) phaseDates(list);
   }
   window.setInterval(refresh, 60000);
+  // A phase link may already be in the address bar after a manual scrub.
+  document.addEventListener("click",event=>{
+    if (!(event.target instanceof Element)) return;
+    const link=event.target.closest<HTMLAnchorElement>("a.phase-date");
+    if (link && link.hash===location.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      route();
+    }
+  });
   window.addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", refresh);
   byId("event").addEventListener("close", refresh);

@@ -1,0 +1,51 @@
+.auroralab-figure {margin:0;container-type:inline-size}
+.auroralab-scene {position:relative;overflow:hidden;background:#080e22}
+.auroralab-figure canvas {width:100%;height:clamp(310px,48cqw,480px)}
+.red-light .auroralab-scene {filter:url(#redFilter)}
+.auroralab-guide {position:absolute;inset:0;color:#fff5de;background:linear-gradient(90deg,#000b1d9c,transparent 41%)}
+.auroralab-guide div {position:absolute;left:4%;transform:translateY(-50%);text-shadow:0 1px 5px #020714,0 0 14px #000}
+.auroralab-guide b {display:block;font:550 15px/1.42 "DM Sans",sans-serif}
+.auroralab-guide span {display:block;font:12px/1.45 var(--mono)}
+.auroralab-guide div:before,.auroralab-guide div:after {content:"";position:absolute;top:calc(50% - 3px);left:calc(36cqw - 4px);width:7px;height:7px;border-radius:50%;background:#fff2de;box-shadow:0 0 0 1px #16182d7a}
+.auroralab-guide div:before {width:calc(36cqw - 136px);left:136px;top:50%;height:1px;border-radius:0;background:#fff3dfbd}
+.auroralab-red {top:24%}
+.auroralab-green {top:42%}
+.auroralab-pink {top:48.5%}
+.auroralab-guide .auroralab-pink {transform:translateY(0)}
+.auroralab-guide .auroralab-pink:before {top:0;transform-origin:right;transform:skewY(-7deg)}
+.auroralab-guide .auroralab-pink:after {top:-3px}
+.auroralab-options,.auroralab-switch {display:flex;align-items:center;gap:clamp(12px,3cqw,38px)}
+.auroralab-options {justify-content:space-between;border-bottom:1px solid var(--thin);padding:6px 0}
+.auroralab-options button {font:500 15px/1.3 "DM Sans",sans-serif;min-height:42px;gap:8px}
+.auroralab-switch button[aria-pressed=true] {color:var(--rust);font-weight:650;box-shadow:inset 0 -2px currentColor}
+.auroralab-switch button:before {content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(145deg,#b03334 0 34%,#1a8969 34% 65%,#d45f94 65%)}
+.auroralab-switch [data-aurora=red]:before {background:#b43935}
+.auroralab-switch [data-aurora=green]:before {background:#15845b}
+.auroralab-switch [data-aurora=pink]:before {background:#cb589a}
+.red-light .auroralab-switch button:before {background:currentColor}
+.auroralab-labels svg {width:18px;height:18px}
+.auroralab-labels[aria-pressed=true] {color:var(--rust)}
+.auroralab-labels[aria-pressed=false] {color:var(--soft)}
+.auroralab-readout {display:grid;grid-template-columns:minmax(215px,30%) 1fr;gap:18px;padding:20px 0 10px}
+.auroralab-title {display:block;font:500 27px/1.18 var(--serif);letter-spacing:-.025em}
+.auroralab-height {font:13px var(--mono);color:var(--rust)}
+.auroralab-figure .auroralab-story {font-size:16px;max-width:60ch;line-height:1.55;margin:0}
+.auroralab-figure figcaption {font-size:13px;color:var(--soft);line-height:1.55}
+@container(max-width:730px) {
+ .auroralab-guide b {font-size:13px}
+ .auroralab-guide span {font-size:11px}
+ .auroralab-guide div:before {left:114px;width:calc(36cqw - 114px)}
+ .auroralab-readout {display:block;padding-top:14px}
+ .auroralab-title,.auroralab-height {display:inline-block;margin-right:14px}
+ .auroralab-figure .auroralab-story {margin-top:6px;font-size:15px}
+}
+@container(max-width:540px) {
+ .auroralab-options {flex-wrap:wrap;gap:0}
+ .auroralab-switch {width:100%;justify-content:space-between;gap:6px}
+ .auroralab-options button {font-size:13px;gap:4px}
+ .auroralab-switch button:before {width:8px;height:8px}
+ .auroralab-labels {margin-left:auto}
+ .auroralab-guide {background:linear-gradient(90deg,#000b1dab,transparent 55%)}
+ .auroralab-guide b {font-size:12px}
+ .auroralab-guide div:before {left:101px;width:calc(36cqw - 101px)}
+}

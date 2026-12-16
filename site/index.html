@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f1e6">
-  <title>Polarlichter · Aurora replay</title>
+  <title>Polarlichter · Astronomy guide</title>
   <!-- style -->
 </head>
 <body>
@@ -24,9 +24,11 @@
         </svg>Polarlichter
       </div>
       <nav class="pages" aria-label="Explore Polarlichter">
-        <a href="#replay" aria-current="page"><i data-icon="play"></i>Aurora replay</a>
-        <a href="#events"><i data-icon="stars"></i>Sky events</a>
-        <a href="#atlas"><i data-icon="orbit"></i>Star atlas</a>
+        <a href="#learn">Learn</a>
+        <a href="#atlas" aria-label="Star atlas"><span>Star </span>atlas</a>
+        <a href="#events" aria-label="Sky events"><span>Sky </span>events</a>
+        <a href="#quizzes">Quizzes</a>
+        <a href="#replay" aria-label="Aurora replay"><span>Aurora </span>replay</a>
       </nav>
       <button type="button" class="methods print-open" id="makePrint" aria-label="Make a sky print"><i data-icon="print"></i><span>Make a sky print</span></button>
       <a class="methods forecast" href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" aria-label="Open NOAA aurora forecast" target="_blank" rel="noopener"><span>Aurora forecast</span><i data-icon="arrowUpRight"></i></a>
@@ -42,6 +44,14 @@
       </div>
     </div>
   </header>
+  <main class="wrap" id="learning" hidden>
+    <div class="learn-head">
+      <h1 id="learnTitle" tabindex="-1">Astronomy <em>guide</em></h1>
+      <button id="nextNight" aria-haspopup="dialog"></button>
+    </div>
+    <nav id="chapters" aria-label="Astronomy topics"></nav>
+    <div id="lesson"></div>
+  </main>
   <main class="wrap" id="history">
     <div class="filters">
       <div class="segmented" role="group" aria-label="Plot reports by">
@@ -144,6 +154,11 @@
       </div>
       <button id="guidePlan" aria-haspopup="dialog"><i data-icon="calendar"></i>Moonless nights <i data-icon="arrow"></i></button>
     </div>
+    <details id="nextPhases" class="phase-calendar">
+      <summary>Next four Moon phases</summary>
+      <p>Approximate times in Eastern time. Choose a phase to explore it. The Moon may be below your horizon.</p>
+      <div class="phase-list"></div>
+    </details>
     <div id="schedule"></div>
     <p class="sr" id="countEvents" role="status"></p>
     <aside class="watch">
@@ -213,6 +228,7 @@
             <button id="notesOpen" aria-haspopup="dialog"><i data-icon="book"></i>Field notes</button>
             </div>
           </div>
+          <a class="atlas-lesson" id="atlasLesson" href="#learn"><i data-icon="book"></i><span></span><i data-icon="arrow"></i></a>
           <span id="skyStatus" class="sr" aria-live="polite"></span>
         </section>
       </div>

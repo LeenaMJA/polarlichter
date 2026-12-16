@@ -1,3 +1,4 @@
+import { extraPlate } from "./extra-plates";
 // Small two-ink illustrations. A seeded pen keeps stipple fixed on resize.
 const ink="#142d39", copper="#ad412b", paper="#f6f1e6";
 const tau=Math.PI*2;
@@ -176,7 +177,7 @@ function pen(canvas:HTMLCanvasElement) {
       c.restore();
     }
   }
-  return {scatter,moonSequence,curtains,model,vignette};
+  return {scatter,moonSequence,curtains,model,vignette,rand,line,oval,star,globe,burst,orbit,mountains};
 }
 export function banner() {
   const p=pen(document.getElementById("plate") as HTMLCanvasElement);
@@ -187,6 +188,18 @@ export function banner() {
 }
 export function illustrate(root:HTMLElement) {
   for(const canvas of root.querySelectorAll<HTMLCanvasElement>("[data-plate]")) {
-    pen(canvas).vignette(Number(canvas.dataset.plate));
+    const index=Number(canvas.dataset.plate);
+    if (index===11) {
+      const p=pen(canvas);
+      p.scatter(540,320,112);
+      p.orbit(270,160,221,66,-.47);
+      p.burst(270,160,85,ink);p.star(270,160,84,copper);
+      p.star(122,205,35,ink);p.star(437,98,25,ink);
+    } else if(index===12) {
+      const c=canvas.getContext("2d")!;
+      c.save();c.translate(-94,42);c.scale(.55,.79);
+      pen(canvas).curtains();c.restore();
+    } else if (index>=7) extraPlate(canvas,index,pen(canvas));
+    else pen(canvas).vignette(index);
   }
 }

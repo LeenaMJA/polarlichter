@@ -1,6 +1,28 @@
 # Polarlichter
 
-[Open the offline replay](dist/index.html) in a browser. It starts at the observation peak with both provinces selected. No installation, server or network connection is needed to play it.
+[Open the astronomy guide](dist/index.html) in a browser. Polarlichter runs from one local file. Explore a model, try a challenge, then check your understanding with a quiz. No installation, account or network connection is needed to use the guide.
+
+![Illustrated planet lesson with Saturn’s rings and an interactive viewing angle](guide-preview.png)
+
+## Learn the sky
+
+Each lesson has a challenge with a hint, a diagram you can change and a link to try the idea in the sky. Use Tab to move, Enter or Space on buttons and arrow keys on sliders. The star atlas links back to lessons for the selected object.
+
+| Topic | Try this | How it works |
+| --- | --- | --- |
+| [Planets](dist/index.html#learn/planets) | Tilt Saturn’s rings edge-on. Switch to Orbits, select Mercury and press Play. | [Planet portraits](site/planet-art.ts) use illustrative surfaces and lighting. The [orbit view](site/planets.ts) calculates heliocentric longitudes and distances at 00:00 UTC using Astronomy Engine for 365 days either side of the opening date. Radius spacing is compressed and disk sizes are exaggerated. See [NASA’s size comparisons](https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/). |
+| [Moon phases](dist/index.html#learn/moon) | Drag the Moon or use the slider. Compare first and last quarter. | The [model](site/lunar-lab.ts) uses a uniform 29.53-day cycle and a north-up view. It omits eclipses. The next four real phase times use Astronomy Engine’s lunar ephemeris, independently of the illustration. [NASA explains the geometry](https://science.nasa.gov/moon/moon-phases/). |
+| [Starlight](dist/index.html#learn/stars) | Compare Sirius with Rigel, first from Earth and then at the same distance. Click a point or choose a name to find that star in the atlas. | The [colour–magnitude diagram](site/star-lab.ts) uses 2,512 stars with both B−V colour and usable distances. It derives approximate absolute visual magnitude as `M = m − 5 log10(d / 32.6156)` for distance `d` in light-years. Rounding, interstellar dust and the brightness cut affect the sample. [University of Iowa background](https://itu.physics.uiowa.edu/labs/advanced/hertzsprung-russell-diagram-and-star-clusters). |
+| [Meteors](dist/index.html#learn/meteors) | Choose the point the streaks lead back to. Try the text clues, reveal the paths or generate a fresh sky. | A [simulated shower](site/meteor-lab.ts) demonstrates [perspective and the radiant](https://www.amsmeteors.org/meteor-showers/). The trails are fictional. |
+| [Auroras](dist/index.html#learn/auroras) | Isolate the red, green and pink emissions, then compare them with the May 2024 report counts. | The [illustration](site/aurora-lab.ts) uses typical [Canadian Space Agency height ranges](https://www.asc-csa.gc.ca/eng/astronomy/northern-lights/colours-of-northern-lights.asp). Its colours are illustrative and independent of the replay. [NOAA describes the physics](https://www.swpc.noaa.gov/phenomena/aurora). |
+
+The Earth drawing uses [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/), [public domain](https://www.naturalearthdata.com/about/terms-of-use/). [coast.json](site/coast.json) retains each land polygon ring in source order with longitude and latitude rounded to tenths of a degree and stored as integers. The [input GeoJSON](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson) had SHA-256 `9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9`. Clouds, terrain and planetary weather are artistic.
+
+[Quizzes](dist/index.html#quizzes) has [20 questions](site/questions.ts) in five topics. Choose a four-question round or a mixed round with two per topic. Choices shuffle. Each answer locks once, shows an explanation and counts toward the round score. Review or retry missed questions. [Progress](site/study.ts) records only the IDs of questions solved at least once under `polarlichter.learn.v1`. If storage fails, progress lasts in the current tab. Field notes use a separate key.
+
+## Aurora replay
+
+[Open the replay](dist/index.html#replay) to start at the observation peak with both provinces selected.
 
 **The observation clock shows a sharp peak. The submission clock spreads it out.** In the hour beginning at 02:00 UTC on May 11, 34 sightings began and 6 reports arrived. Submissions peaked twice that morning, at 8 in each of the 03:00 and 05:00 hours. The two counts in any one hour can refer to different reports.
 
@@ -32,11 +54,15 @@ The guide uses Eastern time for Toronto, Ottawa and Montréal, including dayligh
 | Dec 23, 2026 | [Cold Supermoon](https://www.timeanddate.com/news/astronomy/moon-december-2026) at [8:28 pm EST](https://www.timeanddate.com/moon/phases/canada/toronto?year=2026) |
 | Jan 3–4, 2027 | [Quadrantids](https://science.nasa.gov/solar-system/meteors-meteorites/quadrantids/) during a [favorable lunar phase](https://www.imo.net/meteor-shower-calendar-2027/) |
 | Feb 10, 2027 | [Jupiter at opposition](https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_en.cgi?lst=1&year=2027) |
+| Feb 19, 2027 | [Mars at opposition](https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_en.cgi?lst=1&year=2027). Compare Mars and Jupiter near the Moon. |
 | Feb 20, 2027 | Penumbral lunar eclipse at moonrise in [Toronto](https://www.timeanddate.com/eclipse/in/canada/toronto?iso=20270220), [Ottawa](https://www.timeanddate.com/eclipse/in/canada/ottawa?iso=20270220) and [Montréal](https://www.timeanddate.com/eclipse/in/canada/montreal?iso=20270220) |
+| May 6, 2027 | [Eta Aquariids](https://www.imo.net/files/data/calendar/cal2027.pdf#page=7) before dawn, from the debris of Halley’s comet |
+| Jun 8, 2027 | [Crescent Moon near Jupiter](https://astropixels.com/almanac/almanac21/almanac2027gmt.html) in the west after sunset |
 | Aug 12–13, 2027 | [Perseids](https://science.nasa.gov/solar-system/meteors-meteorites/meteor-showers/) with some [moonlight interference](https://www.imo.net/meteor-shower-calendar-2027/) |
 | Oct 17, 2027 | [Saturn at opposition](https://www.almanac.com/saturn-opposition) |
+| Dec 22, 2027 | [Ursids](https://www.imo.net/files/data/calendar/cal2027.pdf#page=20) near the Little Dipper |
 
-The seven entries live in [events.ts](site/events.ts). The device clock drives the countdown and moves finished sessions to Past events. The guide does not fetch new dates. The Moon phases, aurora, planets and meteor scenes are original line drawings rendered locally by [plates.ts](site/plates.ts). The source links and [NOAA’s short-term aurora forecast](https://www.swpc.noaa.gov/products/aurora-30-minute-forecast) require internet access. No calendar account, location access or network connection is needed for the guide itself.
+The eleven observing sessions live in [events.ts](site/events.ts) and [new-events.ts](site/new-events.ts). Use **Next four Moon phases** in All events or Moon to open a phase in the lesson. Times are approximate, rounded to a minute and shown in Eastern time. These continue updating beyond the curated events. The device clock drives the countdown and moves finished sessions to Past events. The guide does not fetch new dates. The Moon phases, aurora, planets and meteor scenes are original line drawings rendered locally by [plates.ts](site/plates.ts). The source links and [NOAA’s short-term aurora forecast](https://www.swpc.noaa.gov/products/aurora-30-minute-forecast) require internet access. No calendar account, location access or network connection is needed for the guide itself.
 
 ## Star atlas
 
@@ -84,17 +110,21 @@ The [preview](site/restore.ts) treats text as literal and rejects an entire file
 
 ### How the chart is made
 
-[sky.ts](site/sky.ts) uses [Astronomy Engine](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md) by Don Cross (MIT) and rounded [GeoNames city centres](https://www.geonames.org/ca/largest-cities-in-canada.html) at sea level. It rotates fixed J2000 star directions into the local horizon frame and calculates the Sun, Moon and five planets from Mercury through Saturn, excluding Earth. An azimuthal equidistant projection maps altitude to distance from the centre. The two approximate meteor radiants come from the [International Meteor Organization’s 2027 calendar, Table 5](https://www.imo.net/files/meteor-shower/cal2027.pdf#page=25).
+[sky.ts](site/sky.ts) uses [Astronomy Engine](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md) by Don Cross (MIT) and rounded [GeoNames city centres](https://www.geonames.org/ca/largest-cities-in-canada.html) at sea level. It rotates fixed J2000 star directions into the local horizon frame and calculates the Sun, Moon and five planets from Mercury through Saturn, excluding Earth. An azimuthal equidistant projection maps altitude to distance from the centre. The four approximate meteor radiants come from the [International Meteor Organization’s 2027 calendar, Table 5](https://www.imo.net/files/meteor-shower/cal2027.pdf#page=25).
 
 The [2,571-star catalogue](site/stars.json) is a filtered and reformatted adaptation of [HYG 4.2](https://www.astronexus.com/projects/hyg) by David Nash / Astronomy Nexus. The adapted catalogue and the charts in both print formats are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [The Python builder](pipeline/stars.py) excludes the Sun and stars fainter than magnitude 5.4, converts right ascension from hours to degrees, and converts parsecs to light-years rounded to tenths. It treats missing, nonpositive and sentinel distances of at least 100,000 parsecs as unknown. Each row holds a star identifier, right ascension, declination, visual magnitude, B−V colour, proper name and distance. Positive keys are Hipparcos numbers and negative keys encode HYG numbers for stars without a Hipparcos entry. See the [catalogue fields](https://www.astronexus.com/projects/hyg-details). The sky chart uses public star directions and city locations independently of the aurora reports.
 
 **Limits.** The chart shows geometry, including stars that daylight hides. It omits proper motion, atmospheric refraction, buildings, cloud cover, light pollution, aurora curtains, eclipse shading and individual meteor paths. Star sizes, colours, the Milky Way band and [constellation sketches](site/patterns.ts) are illustrative. A meteor radiant marks the direction trails appear to come from. The chart cannot predict what you will see.
 
-## 60-second demo
+## 60-second guide demo
+
+Start with Saturn and open **Hint**. Set **Ring opening** to 0°. Switch to **Moon phases** and select first quarter to see a half-lit disk. Open **Starlight** and compare Sirius and Rigel at equal distance and from Earth. In **Meteors**, pick a letter and reveal the paths. In **Auroras**, isolate the high red glow. Choose **Take the quiz** to get an explanation with each answer. Finally, open **Sky events** and choose a viewing guide for an upcoming night.
+
+## 60-second replay demo
 
 | Time | Action and narration |
 | --- | --- |
-| 0–10 s | Start on **Observed** and **Both provinces**. “Each report counts once, in the hour the observer first saw the aurora. Here 34 sightings began.” |
+| 0–10 s | Open **Aurora replay** on **Observed** and **Both provinces**. “Each report counts once, in the hour the observer first saw the aurora. Here 34 sightings began.” |
 | 10–20 s | Choose **Submitted**. “The cursor stays at May 11, 02:00 UTC. Six reports arrived in this hour. The 79 sightings and vertical scale stayed fixed. The solid line now follows the submission clock.” |
 | 20–30 s | Press **Jump to peak** twice. “Three and five in the morning UTC tie at eight submissions each. At the end of the first peak, 42 sightings still awaited a report.” |
 | 30–40 s | Open **After May 13** and drag the second slider to its end. “Only 54 reports arrived during the four days. The remaining 25 filled in through October.” Close the table. |
@@ -116,8 +146,10 @@ npm run test:browser
 
 - `npm test` runs the Python tests offline. The equivalent command without Node is `python3 -B -m unittest discover -s tests -v`.
 - `npm run build` checks strict TypeScript and bundles one local file, `dist/index.html`. Open it directly, or use `npm run preview` at [localhost](http://127.0.0.1:8000/). The preview binds only to loopback. Stop it with Ctrl+C.
-- `npm run test:browser` uses Playwright Core and an installed Google Chrome. Chrome is needed only for that test. It opens the built file offline, checks both clocks across all 96 hours and three province settings, and checks controls, layout, peaks, late reports and station values in desktop and mobile emulation. It checks all three cumulative categories and their symbols at each hour. Simulated dates keep tests for event filters, all seven guides, calendar times and the archive stable. Other checks exercise audio controls, event and replay links, Moon altitudes in all three cities, time lapse, 23- and 25-hour nights, Light finder, red light, PNG downloads and return to the replay. The browser run also checks the late-arrival player, Jupiter’s double transit and track controls, moonless intervals and calendar downloads, search, Night high, a trail print, all five challenge rounds, notebook editing, deletion, undo, plain text export and reopening a saved sky after reload.
+- `npm run test:browser` uses Playwright Core and an installed Google Chrome. Chrome is needed only for that test. It opens the built file offline, checks both clocks across all 96 hours and three province settings, and checks controls, layout, peaks, late reports and station values in desktop and mobile emulation. It checks all three cumulative categories and their symbols at each hour. Simulated dates keep tests for event filters, all eleven observing guides, calendar times and the archive stable. Other checks exercise audio controls, event and replay links, Moon altitudes in all three cities, time lapse, 23- and 25-hour nights, Light finder, red light, PNG downloads and return to the replay. The browser run also checks the late-arrival player, Jupiter’s double transit and track controls, moonless intervals and calendar downloads, search, Night high, a trail print, all five challenge rounds, notebook editing, deletion, undo, plain text export and reopening a saved sky after reload.
 - The same command runs [the restore suite](tests/restore.mjs). To run it separately after building, use `node tests/restore.mjs`. It exercises the keyboard, real JSON downloads and file selection, focus, cancellation, duplicate and conflict choices, legacy notes, draft and undo preservation, literal text, malformed files, size limits, storage errors and stale previews. Tests use synthetic notes in isolated browser contexts.
+
+- The [guide suite](tests/guide.mjs) checks all five lessons, their interactive challenges, keyboard controls, five viewport widths, star links, the new events, lunar dates past the last event, explanations, scoring, retries, mixed questions and local progress. Run it separately with `node tests/guide.mjs`.
 
 ### Reproduce the data
 
@@ -198,6 +230,6 @@ We thank Natural Resources Canada’s Geological Survey of Canada for operating 
 
 ### Verification record
 
-Verified locally with Python 3.13.5, Node 24.10.0, npm 11.6.0 and headless Chrome 159. The two data builders matched the shipped JSON files byte for byte using SHA-256-checked inputs. All 12 Python tests and strict TypeScript passed using the existing local dependencies. Two builds produced byte-identical HTML. Offline Chrome passed 576 replay combinations in each of two configurations, desktop in Vancouver time and touch emulation in Tokyo time. All three views fit the 12 tested widths from 320 to 1920 pixels. The tests downloaded and checked event and moonless-window calendar files, two PNG formats and plain text and JSON notebook exports. The restore suite checked the keyboard flow and simulated blocked storage, quota errors and a concurrent edit. A separate comparison of 5,478 observing nights against sampled Sun and Moon altitudes from the same library checked the planner across all three cities. This is an internal consistency check.
+Verified locally with Python 3.13.5, Node 24.10.0, npm 11.6.0 and headless Chrome 159. The two data builders matched the shipped JSON files byte for byte using SHA-256-checked inputs. All 12 Python tests and strict TypeScript passed using the existing local dependencies. Two builds produced byte-identical HTML. Offline Chrome passed 576 replay combinations in each of two configurations, desktop in Vancouver time and touch emulation in Tokyo time. The replay, calendar and atlas fit 12 tested widths from 320 to 1920 pixels. The guide and quizzes also have tests at five widths from 320 to 1440 pixels. The tests downloaded and checked event and moonless-window calendar files, two PNG formats and plain text and JSON notebook exports. The restore suite checked the keyboard flow and simulated blocked storage, quota errors and a concurrent edit. A separate comparison of 5,478 observing nights against sampled Sun and Moon altitudes from the same library checked the planner across all three cities. This is an internal consistency check.
 
 The browser checks verify the audio controls. Physical speakers, phones, screen readers, Safari, Firefox, calendar-app import, telescope observations and outdoor visibility were outside the verification. No deployment or publication was performed.

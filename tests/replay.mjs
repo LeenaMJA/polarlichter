@@ -39,7 +39,7 @@ async function check(mobile) {
     await page.setViewportSize(original);
   }
 
-  await page.goto(pageUrl);
+  await page.goto(pageUrl+"#replay");
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await slider.inputValue(), "26");
   assert.equal(await el("#magTime").textContent(), "May 11, 02:00 UTC");
@@ -155,11 +155,11 @@ async function check(mobile) {
   await click('.pages [href="#events"]');
   await el("#guide").waitFor();
   await checkWidths("Guide");
-  assert.equal(await el(".sky-card").count(), 7);
+  assert.equal(await el(".sky-card").count(), 11);
   assert.equal(await el(".up-next").textContent(), "In 2 days");
   for (const kind of ["planet", "moon", "meteor"]) {
     await click(`[data-kind=${kind}]`);
-    assert.equal(await el(".sky-card").count(), kind==="planet"?3:2);
+    assert.equal(await el(".sky-card").count(), kind==="moon"?3:4);
   }
   await click("[data-kind=all]");
   const windows = {
@@ -167,7 +167,11 @@ async function check(mobile) {
     "cold-moon": ["20261224T003000Z", "20261224T020000Z"],
     quadrantids: ["20270104T030000Z", "20270104T060000Z"],
     jupiter: ["20270211T010000Z", "20270211T040000Z"],
+    mars: ["20270220T010000Z", "20270220T030000Z"],
     eclipse: ["20270220T230000Z", "20270221T011300Z"],
+    "eta-aquariids": ["20270506T073000Z", "20270506T090000Z"],
+    crescent: ["20270609T013000Z", "20270609T030000Z"],
+    ursids: ["20271223T030000Z", "20271223T045900Z"],
     perseids: ["20270813T060000Z", "20270813T080000Z"],
     saturn: ["20271018T010000Z", "20271018T033000Z"],
   };
@@ -226,8 +230,8 @@ async function check(mobile) {
   await click('.pages [href="#events"]');
   await page.clock.setFixedTime(new Date("2027-02-21T02:00:00Z"));
   await click("[data-kind=all]");
-  assert.equal(await el(".past .sky-card").count(), 5);
-  assert.equal(await el("#schedule > .event-grid .sky-card").count(), 2);
+  assert.equal(await el(".past .sky-card").count(), 6);
+  assert.equal(await el("#schedule > .event-grid .sky-card").count(), 5);
   await click(".past summary");
   await click("[data-event=eclipse]");
   assert.equal(await el("#event .save").count(), 0);
@@ -390,7 +394,7 @@ async function check(mobile) {
   assert.equal(await el('[data-city="Montréal"]').getAttribute("aria-pressed"),"true");
   assert.deepEqual(errors, []);
   await page.close();
-  console.log("PASS", mobile ? "touch emulation" : "desktop", "· 576 replay states and cumulative tallies, audio controls, layout, seven events, calendar, atlas, DST, late arrivals, Jupiter, moonless nights, paths, trails, constellation quiz, field notes and downloads");
+  console.log("PASS", mobile ? "touch emulation" : "desktop", "· 576 replay states and cumulative tallies, audio controls, layout, eleven events, calendar, atlas, DST, late arrivals, Jupiter, moonless nights, paths, trails, constellation quiz, field notes and downloads");
 }
 
 try {

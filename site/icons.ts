@@ -1,4 +1,5 @@
 const shapes = {
+  aurora: '<path d="M2 17c3-9 4 1 8-7S16 12 22 3M3 13V8m4 5V5m4 3V2m4 5V1m4 6V2M2 21l6-5 3 3 5-6 6 8"/>',
   trails: '<path d="M2 18a10 10 0 0 1 15-12M6 20a7 7 0 0 1 10-9m-6 6a3 3 0 0 1 5-2"/><circle cx="19" cy="7" r="1.4"/><circle cx="18" cy="12" r="1.2"/>',
   find: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/>',
   jove: '<circle cx="12" cy="12" r="8"/><path d="M4 10q8 2 16 0M5 7q7 2 14 0M5 15q7 2 14 0M1 13h1m20-2h1"/><ellipse cx="14" cy="13.5" rx="1.6" ry=".8"/>',

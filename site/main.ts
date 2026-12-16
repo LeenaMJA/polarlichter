@@ -1,3 +1,4 @@
+import { learn } from "./learn";
 import { setupArrivals } from "./arrivals";
 import { events, setupEvents } from "./events";
 import { setupAtlas } from "./atlas";
@@ -248,5 +249,5 @@ setupEvents(show, () => {
   if (timer !== undefined) playback(false);
 }, key => {
   atlas(key);
-  banner();
-});
+  if (document.getElementById("learning")!.hidden) banner();
+}, learn);

@@ -28,6 +28,7 @@ function noon(date:string) {
 }
 const scenes:Record<string,string> = {
   transit:"Jupiter", "cold-moon":"Moon", eclipse:"Moon", jupiter:"Jupiter", saturn:"Saturn",
+  mars:"Mars", crescent:"Moon", "eta-aquariids":"eta-aquariids", ursids:"ursids",
   quadrantids:"quadrantids", perseids:"perseids",
 };
 function observedYear(date:Date) {
@@ -122,6 +123,12 @@ export function setupAtlas(events:EventDate[], replayTime:()=>Date, show:(name:s
     } else story="This star has no usable distance estimate in our catalogue.";
     get("trackOpen").hidden = id==="Sun";
     set("story",story);
+    const [topic,lesson]=type==="star"?["stars","Compare star brightness"]:
+      type==="radiant"?["meteors","Trace a meteor shower"]:id==="Moon"?["moon","Explore Moon phases"]:
+      id==="Sun"?["auroras","How auroras form"]:["planets","Explore the planets"];
+    const related=get("atlasLesson") as HTMLAnchorElement;
+    related.href="#learn/"+topic;
+    related.querySelector("span")!.textContent=lesson;
     set("mapTip",pattern ? pattern+" · "+name : spotlight ? name + " · " + detail : "Tap a star to explore · Centre is overhead");
     const report = name+". "+bearing+". "+story;
     if (!timer) set("skyStatus",report);
@@ -314,6 +321,8 @@ export function setupAtlas(events:EventDate[], replayTime:()=>Date, show:(name:s
       document.body.classList.remove("red-light");
       document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content="#f6f1e6";
       get("red").setAttribute("aria-pressed","false");
+    } else if (key.startsWith("star/")) {
+      choose("tonight",undefined,key.slice(5));
     } else if(key || !sky) choose(key || "tonight");
     else paint();
   };

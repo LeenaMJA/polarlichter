@@ -37,6 +37,8 @@ const bodies = [
   [Body.Mars,"#ff9981"], [Body.Venus,"#f8efff"], [Body.Mercury,"#f8c79d"], [Body.Sun,"#ffd778"],
 ] as const;
 export const radiants = {
+  "eta-aquariids": {name:"Eta Aquariids", position:vector(338,-1)},
+  ursids: {name:"Ursids", position:vector(217,76)},
   quadrantids: {name:"Quadrantids", position:vector(230,49)},
   perseids: {name:"Perseids", position:vector(48,58)},
 };
@@ -68,8 +70,8 @@ export function noteTarget(id:string, scene:string, instant:number, city:City) {
   if (body) return {name:body[0], ...bodyPosition(body[0],time,place)};
   const star = byID.get(id);
   if (star) return {name:star.name, ...horizontal(Rotation_EQJ_HOR(time,place),star.position)};
-  if (id===scene && (id==="quadrantids" || id==="perseids")) {
-    const radiant = radiants[id];
+  if (id===scene && Object.hasOwn(radiants,id)) {
+    const radiant = radiants[id as keyof typeof radiants];
     return {name:radiant.name+" radiant", ...horizontal(Rotation_EQJ_HOR(time,place),radiant.position)};
   }
 }
@@ -87,8 +89,8 @@ export function calculate(date:Date, city:City, scene:string): Sky {
     if (id === Body.Sun) solar = pos.alt;
     points.push({id,name:id,color,mag:0,distance:null,type:"body", ...pos});
   }
-  if (scene === "quadrantids" || scene === "perseids") {
-    const r = radiants[scene];
+  if (Object.hasOwn(radiants,scene)) {
+    const r = radiants[scene as keyof typeof radiants];
     points.push({id:scene,name:r.name+" radiant",type:"radiant",mag:0,distance:null,color:"#ddacff",
       ...toHorizon(r.position)});
   }

@@ -1,0 +1,338 @@
+// Run against the bundled page offline. Keep Eastern dates reproducible even
+// when the browser's local time zone is on a different calendar day.
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+
+const url = new URL("../dist/index.html", import.meta.url).href;
+const storageKey = "polarlichter.learn.v1";
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+const errors = [];
+
+async function open(blocked = false) {
+  const page = await browser.newPage({
+    offline: true, timezoneId: "Asia/Tokyo", viewport: { width: 1280, height: 850 },
+  });
+  page.setDefaultTimeout(6500);
+  page.on("pageerror", e => { errors.push(e.message); console.error(e); });
+  page.on("request", r => { if (/^https?:/.test(r.url())) errors.push(r.url()); });
+  await page.clock.setFixedTime(new Date("2027-02-12T16:00:00Z"));
+  if (blocked) await page.addInitScript(key => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (name) {
+      if (name === key) throw new DOMException("Storage disabled", "SecurityError");
+      return get.call(this, name);
+    };
+  }, storageKey);
+  await page.goto(url + (blocked ? "#quizzes" : ""));
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+async function widths(page, name) {
+  const original = page.viewportSize();
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    const overflow = await page.evaluate(() => {
+      const panels = document.querySelectorAll(
+        ".mast,.learn-head,#lesson,.world-grid,.world-info,.world-chart,.moonlab-figure," +
+        ".starlab-shell,.meteorlab-shell,.auroralab-figure,.quiz-index,.study,.quiz-result"
+      );
+      return [document.documentElement, ...panels].filter(el => el.scrollWidth > el.clientWidth + 1)
+        .map(el => el.className || el.id || el.tagName);
+    });
+    assert.deepEqual(overflow, [], name+" overflow at "+width+"px: "+overflow.join(", "));
+  }
+  await page.setViewportSize(original);
+}
+
+async function chapter(page, key) {
+  const link=page.locator(`#chapters [href="#learn/${key}"]`);
+  await link.waitFor();
+  await link.press("Enter");
+  await page.locator(`#chapters [href="#learn/${key}"][aria-current=page]`).waitFor();
+  await page.locator("#learnTitle:focus").waitFor();
+  assert.equal(await page.locator("#lesson a[href='#quizzes/"+key+"']").count(), 1);
+  await widths(page, key);
+}
+
+async function solved(page) {
+  assert.equal(await page.locator("#trialLabel").textContent(),"Solved");
+}
+
+async function planets(page) {
+  const el = s => page.locator(s);
+  await el("#learning").waitFor();
+  assert.equal(new URL(page.url()).hash, "");
+  assert.equal(await el(".pages [aria-current=page]").getAttribute("href"), "#learn");
+  assert.equal(await el("#planetName").textContent(), "Saturn");
+  assert.equal(await el("#chapters a").count(), 5);
+  assert.ok(await el("#history").isHidden());
+  await el('.pages a[href="#learn"]').press("Enter");
+  await el("#learnTitle:focus").waitFor();
+  assert.equal(await el("#planetPick button").count(), 8);
+  await widths(page, "Planets");
+  await el("#trial button").press("Enter");
+  assert.ok(await el("#trialHint").isVisible());
+  await el("#planetRange").press("Home");
+  await solved(page);
+  assert.equal(await el("#planetValue").textContent(), "0°");
+  await el("#worldLabels").press("Space");
+  assert.equal(await el("#worldLabels").getAttribute("aria-pressed"), "false");
+  await el("#planetNext").press("Enter");
+  assert.equal(await el("#planetName").textContent(), "Uranus");
+  await el("#planetPick button").first().click();
+  assert.equal(await el("#orbitYear").textContent(), "88 days");
+  await el("#planetPrev").press("Enter");
+  assert.equal(await el("#planetName").textContent(), "Neptune");
+  await el("#orbitMap").press("Enter");
+  assert.equal(await el("#orbitMap").getAttribute("aria-pressed"), "true");
+  assert.match(await el("#world").getAttribute("aria-label"), /Neptune.*compressed/i);
+  await el("#worldPlay").press("Enter");
+  await page.waitForFunction(() => document.querySelector("#planetRange").valueAsNumber > 0);
+  await el("#worldPlay").press("Enter");
+  assert.equal(await el("#worldPlay").getAttribute("aria-label"), "Play orbits");
+  await el("#portrait").press("Enter");
+  assert.ok(await el("#worldPlay").isHidden());
+}
+
+async function moon(page) {
+  await chapter(page, "moon");
+  const range = page.locator(".moonlab-range");
+  const stops = page.locator(".moonlab-stops button");
+  assert.equal(await stops.count(), 8);
+  const light = [0,15,50,85,100,85,50,15];
+  for (const [i, percent] of light.entries()) {
+    await stops.nth(i).press("Enter");
+    assert.equal(await page.locator(".moonlab-phase").textContent(), await stops.nth(i).textContent());
+    assert.equal(await page.locator(".moonlab-light").textContent(), percent+"% illuminated");
+    assert.ok((await range.getAttribute("aria-valuetext")).includes(percent+"% illuminated"));
+  }
+  await solved(page);
+  await range.press("Home");
+  await range.press("ArrowRight");
+  const start = Number(await range.inputValue());
+  assert.ok(start > 0);
+  await page.locator(".moonlab-play").press("Enter");
+  await page.waitForFunction(n => document.querySelector(".moonlab-range").valueAsNumber > n, start);
+  await range.press("ArrowLeft");
+  assert.equal(await page.locator(".moonlab-play").getAttribute("aria-label"), "Play lunar cycle");
+}
+
+async function phaseCalendar(page) {
+  const list=page.locator("#lesson .phase-list");
+  assert.deepEqual(await list.locator("b").allTextContents(),["First quarter","Full Moon","Last quarter","New Moon"]);
+  assert.match(await list.locator("time").nth(1).textContent(),/Feb 20, 2027.*6:24.*EST/);
+  await list.locator("a").nth(1).press("Enter");
+  await page.locator(".moonlab-stops button:focus").waitFor();
+  assert.equal(await page.locator(".moonlab-phase").textContent(),"Full Moon");
+  await page.locator(".moonlab-range").press("Home");
+  await list.locator("a").nth(1).click();
+  assert.equal(await page.locator(".moonlab-phase").textContent(),"Full Moon");
+}
+
+async function afterArchive() {
+  const page=await open();
+  await page.clock.setFixedTime(new Date("2028-01-02T10:00:00Z"));
+  await page.locator('.pages [href="#events"]').click();
+  await page.locator("#nextPhases summary").click();
+  assert.equal(await page.locator(".past .sky-card").count(),11);
+  assert.equal(await page.locator("#nextPhases .phase-date").count(),4);
+  await page.locator("#nextPhases .phase-date").first().click();
+  await page.locator(".moonlab-stops button:focus").waitFor();
+  assert.equal(await page.locator(".moonlab-phase").textContent(),"First quarter");
+  assert.match(await page.locator("#nextNight").textContent(),/Next phase.*2028/);
+  assert.match(await page.locator("#lesson .phase-date time").first().textContent(),/Jan 4, 2028.*8:41.*EST/);
+  await page.close();
+}
+
+async function starlight(page) {
+  await chapter(page, "stars");
+  const el = s => page.locator(".starlab-"+s);
+  assert.equal(await el("select option").count(), 2512);
+  assert.equal(await el("name").textContent(), "Sirius");
+  assert.equal(await el("app").textContent(), "−1.44");
+  assert.equal(await el("abs").textContent(), "1.45");
+  assert.match(await el("rank").textContent(), /2,064 of 2,512/);
+  await el("mode [data-view=apparent]").press("Space");
+  assert.match(await el("rank").textContent(), /Rank 1 of 2,512/);
+  await solved(page);
+  await el("picks [data-hip='24436']").press("Enter");
+  assert.equal(await el("name").textContent(), "Rigel");
+  assert.equal(await el("abs").textContent(), "−6.93");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await el("mode [data-view=absolute]").click();
+  await el("plot canvas").click({ position: { x: 30, y: 300 } });
+  assert.notEqual(await el("name").textContent(), "Rigel");
+  await el("select").selectOption("69673");
+  assert.equal(await el("name").textContent(), "Arcturus");
+  await el("atlas").press("Enter");
+  await page.locator("#atlas").waitFor();
+  assert.equal(new URL(page.url()).hash, "#atlas/star/69673");
+  assert.equal(await page.locator("#target").getAttribute("data-object"), "69673");
+  assert.equal(await page.locator("#atlasLesson").getAttribute("href"),"#learn/stars");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator('.pages [href="#learn"]').click();
+}
+
+async function meteors(page) {
+  await chapter(page, "meteors");
+  const points = page.locator(".meteorlab-point");
+  await points.first().press("ArrowRight");
+  assert.equal(await page.locator(".meteorlab-point:focus").textContent(), "B");
+  // Solve the randomized sky using only the text alternative.
+  await page.locator(".meteorlab summary").press("Enter");
+  const clue = await page.locator(".meteorlab-clue").textContent();
+  const row = clue.includes("leads above") ? "upper" : clue.includes("leads below") ? "lower" : "middle";
+  await page.locator(`.meteorlab-point[aria-label*="${row} row"]`).press("Enter");
+  assert.match(await page.locator(".meteorlab-status").textContent(), /You found it/);
+  assert.equal(await page.locator(".meteorlab-trace").getAttribute("aria-pressed"), "true");
+  await solved(page);
+  await page.locator(".meteorlab-next").press("Enter");
+  assert.equal(await page.locator(".meteorlab-point:focus").textContent(), "A");
+  assert.equal(await page.locator(".meteorlab-answer").count(), 0);
+  await page.locator(".meteorlab-trace").press("Space");
+  assert.equal(await page.locator(".meteorlab-answer").count(), 1);
+}
+
+async function auroras(page) {
+  await chapter(page, "auroras");
+  for (const [colour, gas] of [["red","Oxygen"], ["green","Oxygen"], ["pink","Nitrogen"]]) {
+    await page.locator(`[data-aurora=${colour}]`).press("Enter");
+    assert.equal(await page.locator(".auroralab-title").textContent(), gas);
+    assert.equal(await page.locator(".auroralab-guide > div:visible").count(), 1);
+    assert.ok(await page.locator(".auroralab-"+colour).isVisible());
+  }
+  await solved(page);
+  await page.locator("[data-aurora=all]").click();
+  assert.equal(await page.locator(".auroralab-guide > div:visible").count(), 3);
+  await page.locator(".auroralab-labels").press("Space");
+  assert.ok(await page.locator(".auroralab-guide").isHidden());
+}
+
+async function events(page) {
+  await page.locator("#nextNight").press("Enter");
+  await page.locator("#event").waitFor();
+  assert.equal(await page.locator("#eventName").textContent(), "Mars at opposition");
+  await page.keyboard.press("Escape");
+  await page.locator("#nextNight:focus").waitFor();
+  for (const [key, target, evening, time] of [
+    ["mars", "Mars", "2027-02-19", "9:00 PM EST"],
+    ["eta-aquariids", "eta-aquariids", "2027-05-05", "4:30 AM EDT"],
+    ["crescent", "Moon", "2027-06-08", "10:30 PM EDT"],
+    ["ursids", "ursids", "2027-12-22", "11:00 PM EST"],
+  ]) {
+    await page.locator('.pages [href="#events"]').click();
+    await page.locator(`[data-event="${key}"]`).click();
+    await page.locator("#event .event-learn").waitFor();
+    await page.locator("#event .atlas-link").click();
+    await page.locator("#atlas").waitFor();
+    assert.equal(await page.locator("#scene").inputValue(), key);
+    assert.equal(await page.locator("#target").getAttribute("data-object"), target);
+    assert.equal(await page.locator("#nightDate").inputValue(), evening);
+    assert.equal((await page.locator("#localHour").textContent()).replace(/\s+/g, " "), time);
+    assert.ok(Number(await page.locator("#target").getAttribute("data-alt")) > 0);
+  }
+}
+
+// The topic questions and choices are shuffled independently. Check the
+// science with an answer key that does not depend on the quiz implementation.
+const moonAnswers = new Set(["Half", "Waxing", "Full Moon", "We see some of the Moon’s night side"]);
+async function answerMoon(page, incorrect = false) {
+  const choices = page.locator("#answers button");
+  await choices.first().waitFor();
+  const options = await choices.evaluateAll(buttons => buttons.map(b => b.lastChild.textContent));
+  assert.equal(options.length, 3);
+  const correct = options.findIndex(o => moonAnswers.has(o));
+  assert.ok(correct >= 0, "Unknown Moon question: "+options.join(" / "));
+  assert.ok(await page.locator("#advance").isHidden());
+  await choices.nth(incorrect ? (correct+1)%3 : correct).press("Enter");
+  assert.ok(await choices.nth(correct).evaluate(b => b.classList.contains("right")));
+  const feedback = await page.locator("#feedback").innerText();
+  assert.ok(feedback.startsWith(incorrect ? "Answer — "+options[correct] : "Correct."));
+  assert.ok(feedback.length > options[correct].length+35);
+  assert.equal(await page.locator('#answers [aria-disabled="true"]').count(), 3);
+  // Deliver a second click despite aria-disabled to exercise the score guard.
+  await choices.nth(incorrect ? correct : (correct+1)%3).dispatchEvent("click");
+  assert.equal(await page.locator("#feedback").innerText(), feedback);
+  await page.keyboard.press("Tab");
+  await page.locator("#advance:focus").waitFor();
+  await page.keyboard.press("Enter");
+}
+
+async function quiz(page) {
+  await page.locator('.pages [href="#quizzes"]').click();
+  await page.locator(".quiz-index").waitFor();
+  await widths(page, "Quiz list");
+  assert.equal(await page.locator(".quiz-index article").count(), 5);
+  await page.locator('.go-quiz[href="#quizzes/moon"]').press("Enter");
+  const missed = await page.locator("#studyPrompt").textContent();
+  await widths(page, "Question");
+  for (let i=0;i<4;i++) await answerMoon(page, i===0);
+  assert.equal(await page.locator("#quizScore:focus").textContent(), "3 out of 4 correct");
+  assert.equal(await page.locator(".quiz-result article h3").textContent(), missed);
+  await widths(page, "Review");
+  await page.locator("#retryMissed").press("Enter");
+  assert.equal(await page.locator("#studyPrompt:focus").textContent(), missed);
+  await answerMoon(page);
+  assert.equal(await page.locator("#quizScore").textContent(), "1 out of 1 correct");
+  assert.equal(await page.locator("#retryMissed").count(), 0);
+  await page.locator('.results-actions [href="#quizzes"]').click();
+  await page.locator(".quiz-index").waitFor();
+  await page.reload();
+  assert.equal(await page.locator(".quiz-dots .done").count(), 4);
+  const progress = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), storageKey);
+  assert.deepEqual(progress.sort(), ["moon-0","moon-1","moon-2","moon-3"]);
+
+  await page.locator('[href="#quizzes/mixed"]').press("Enter");
+  const prompts = new Set(), topics = new Map();
+  let score = 0;
+  for (let i=0;i<10;i++) {
+    prompts.add(await page.locator("#studyPrompt").textContent());
+    const label = await page.locator(".study-main .overline").textContent();
+    const name = label.split("/")[0].trim();
+    topics.set(name, (topics.get(name) ?? 0)+1);
+    assert.ok(label.endsWith("Question "+(i+1)+" of 10"));
+    await page.locator("#answers button").first().click();
+    const feedback = await page.locator("#feedback").innerText();
+    assert.match(feedback, /^(Correct\.|Answer — )/);
+    if (feedback.startsWith("Correct.")) score++;
+    await page.locator("#advance").click();
+  }
+  assert.equal(prompts.size, 10);
+  assert.deepEqual([...topics.values()], [2,2,2,2,2]);
+  assert.equal(await page.locator("#quizScore").textContent(), score+" out of 10 correct");
+  await page.locator("#newRound").press("Enter");
+  assert.match(await page.locator(".study-main .overline").textContent(), /Question 1 of 10/);
+}
+
+async function blockedProgress() {
+  const page = await open(true);
+  assert.match(await page.locator("#lesson .diagram-note").innerText(), /only in this tab/);
+  await page.locator('.go-quiz[href="#quizzes/moon"]').click();
+  await answerMoon(page);
+  await page.locator('.study-left a[href="#quizzes"]').click();
+  await page.locator(".quiz-index").waitFor();
+  assert.equal(await page.locator(".quiz-dots .done").count(), 1);
+  await page.reload();
+  assert.equal(await page.locator(".quiz-dots .done").count(), 0);
+  await page.close();
+}
+
+try {
+  const page = await open();
+  await planets(page);
+  await moon(page);
+  await phaseCalendar(page);
+  await starlight(page);
+  await meteors(page);
+  await auroras(page);
+  await events(page);
+  await quiz(page);
+  await page.close();
+  await afterArchive();
+  await blockedProgress();
+  assert.deepEqual(errors, []);
+  console.log("PASS offline guide · five lessons, 5 widths, keyboard, event and atlas links, quiz scoring, retries, mixed rounds and progress.");
+} finally {
+  await browser.close();
+}
