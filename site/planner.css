@@ -1,5 +1,5 @@
 /* A night runs from an evening into the following morning. */
-.planner {--free:var(--mint);container-type:inline-size;--plan-shadow:currentColor;--plan-light:var(--paper)}
+.planner {--free:var(--mint);container-type:inline-size;--plan-shadow:var(--thin);--plan-light:currentColor}
 .red-light .planner {--free:var(--ink);--plan-shadow:var(--paper);--plan-light:currentColor}
 .plan-top,.plan-title,.plan-heading,#planLimits {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .plan-top {padding:12px 0;flex-wrap:wrap}

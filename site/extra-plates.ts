@@ -8,7 +8,7 @@ type Pen = {
   globe:(x:number,y:number,r:number,phase:number,color?:string,craters?:boolean)=>void;
   mountains:(w:number,y:number,trees:boolean)=>void;
 };
-const ink="#142d39", copper="#ad412b", paper="#f6f1e6";
+const ink="#becdd9", copper="#92bdf2", paper="#080b10";
 
 export function extraPlate(canvas:HTMLCanvasElement, index:number, pen:Pen) {
   const c=canvas.getContext("2d")!;

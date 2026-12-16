@@ -22,24 +22,13 @@ function cloud(x:number,y:number) {
 
 export function night(c:Pen,w:number,h:number,seed=470) {
   const rand=random(seed);
-  const fill=c.createLinearGradient(0,0,w*.38,h);
-  fill.addColorStop(0,"#162637");fill.addColorStop(.6,"#0c1827");fill.addColorStop(1,"#070f1c");
-  c.fillStyle=fill;c.fillRect(0,0,w,h);
-  for (let k=0;k<160;k++) {
-    const x=rand()*w,y=(.95-x/w*.94)*h+(rand()-.5)*h*.47;
-    const g=c.createRadialGradient(x,y,0,x,y,h*.19);
-    g.addColorStop(0,k%2?"#7f75850b":"#42618811");g.addColorStop(1,"#29385400");
-    c.fillStyle=g;c.fillRect(x-h*.19,y-h*.19,h*.38,h*.38);
-  }
-  for (let i=0;i<w*h/230;i++) {
+  c.fillStyle="#080b10";c.fillRect(0,0,w,h);
+  for(let i=0;i<w*h/1120;i++){
     const x=rand()*w,y=rand()*h;
-    const b=rand()**8;
-    c.globalAlpha=.16+rand()*.7;
-    c.fillStyle= i%8 ? "#d9e7f9" : "#ffdea2";
-    c.beginPath();c.arc(x,y,.23+b*.85,0,tau);c.fill();
-    if(b>.95 && i%4===0) {
-      c.fillRect(x-3,y-.25,6,.5);c.fillRect(x-.25,y-4,.5,8);
-    }
+    const fade=Math.min(1,6*Math.min(x/w,y/h,1-x/w,1-y/h));
+    c.globalAlpha=(.1+rand()*.5)*fade;
+    c.fillStyle="#d9e7f9";
+    c.beginPath();c.arc(x,y,.32+rand()**5*.75,0,tau);c.fill();
   }
   c.globalAlpha=1;
 }

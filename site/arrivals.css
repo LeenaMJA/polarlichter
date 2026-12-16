@@ -1,5 +1,5 @@
 #tail {
-  border-top:3px double var(--ink);
+  border-top:1px solid var(--rule);
   border-bottom:1px solid var(--rule);
   margin-top:20px;
   padding:17px 0;

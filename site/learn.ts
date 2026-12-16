@@ -5,143 +5,118 @@ import { meteorLab } from "./meteor-lab";
 import { auroraLab } from "./aurora-lab";
 import { topics, type Topic } from "./questions";
 import { quizzes } from "./study";
-import { icon } from "./icons";
 
 type Chapter={
   title:string;
-  intro:string;
   mount:(root:HTMLElement)=>()=>void;
-  task:string;
+  problem:string;
+  solution:string;
   follow:[string,string];
   sources:[string,string][];
 };
 const chapters:Record<Topic,Chapter>={
   planets:{
-    title:"Eight worlds around one star",intro:"",mount:planetLab,
-    task:"At opposition, Earth passes between the Sun and an outer planet. Open the atlas for February 19, 2027. Find Mars, then follow its path across the night.",
-    follow:["Find Mars at opposition","#atlas/mars"],
-    sources:[["NASA · Planet sizes and distances","https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/"]],
+    title:"Orbital mechanics",mount:planetLab,
+    problem:"Can a resonance at a ring edge tell us how far away a moon orbits? Assume a ring particle completes two orbits per moon orbit and the ring radius is 118,000 km.",
+    solution:"Both bodies orbit the same mass. Kepler’s third law gives aₘ / aᵣ = (Pₘ / Pᵣ)^(2/3) = 2^(2/3). The moon should orbit about 187,300 km from the centre. This estimate treats Saturn as spherical and ignores orbital precession. The 2∶1 resonance with Mimas helps shape the outer edge of Saturn’s B ring.",
+    follow:["Observe Mars at opposition","#atlas/mars"],
+    sources:[["NASA · Saturn’s B ring","https://science.nasa.gov/photojournal/straw-in-the-b-rings-edge/"],
+      ["NASA · Kepler’s laws","https://science.nasa.gov/solar-system/orbits-and-keplers-laws/"],
+      ["NASA · Planet sizes","https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/"]],
   },
   moon:{
-    title:"Why does the Moon change shape?",mount:lunarLab,
-    intro:"Drag the Moon around Earth. Watch how much of its sunlit side faces you.",
-    task:"On June 8, 2027 the crescent Moon sits near Jupiter. Try the next evening at the same time. Which way did the Moon move, and how much of it is lit?",
-    follow:["Find the crescent","#atlas/crescent"],
-    sources:[["NASA · Moon phases","https://science.nasa.gov/moon/moon-phases/"]],
+    title:"Lunar geometry",mount:lunarLab,
+    problem:"A measurement places the illuminated fraction at 0.96 ± 0.01. How precisely does this constrain the Moon’s position in its cycle?",
+    solution:"In the circular model, cos D = 1 − 2k. Both 156.9° and 203.1° fit. Differentiating gives |δD| ≈ 2δk / |sin D| = 0.051 radians, about 2.9° or 5.8 hours on each branch. Near full Moon the derivative of k tends to zero, making this inversion unstable.",
+    follow:["Locate the Moon near Jupiter","#atlas/crescent"],
+    sources:[["NASA · Lunar orbit","https://eclipse.gsfc.nasa.gov/help/moonorbit.html"],
+      ["NASA · Saros cycles","https://eclipse.gsfc.nasa.gov/SEsaros/SEsaros.html"]],
   },
   stars:{
-    title:"How bright is a star, really?",mount:starLab,
-    intro:"Compare Sirius and Rigel. Which looks brighter from Earth, and which would win at the same distance?",
-    task:"Light takes years to travel between stars. Pick a year in Light finder and see which of tonight’s stars sent its light toward us around then.",
-    follow:["Open Light finder","#atlas/light"],
-    sources:[["University of Iowa · Star colours and magnitudes","https://itu.physics.uiowa.edu/labs/advanced/hertzsprung-russell-diagram-and-star-clusters"],
+    title:"Stellar photometry",mount:starLab,
+    problem:"Two stars have the same apparent V magnitude. One is ten times farther away and suffers 0.50 mag more extinction. What is the ratio of their V-band luminosities?",
+    solution:"Received flux scales as Lᵥ × 10^(−0.4Aᵥ) / d². At equal flux the distant star must emit 10² × 10^0.2 ≈ 158 times as much V-band light. Ignoring extinction would give a ratio of 100. Neither value establishes the total power across all wavelengths.",
+    follow:["Explore stellar light travel times","#atlas/light"],
+    sources:[["K-State · Magnitudes","https://www.phys.k-state.edu/personal/wysin/astro/magnitudes.html"],
+      ["Yale · Photometry","https://www.astro.yale.edu/vdbosch/astro320_notes.pdf#page=147"],
       ["Chandra · The H–R diagram","https://chandra.si.edu/edu/formal/variable_stars/bg_info.html"]],
   },
   meteors:{
-    title:"Trace a meteor shower",mount:meteorLab,
-    intro:"Grains of comet dust enter our atmosphere on nearly parallel paths. Perspective makes them seem to fan out from one point, the radiant.",
-    task:"Every August, we cross debris from comet Swift–Tuttle. Locate the Perseid radiant, then imagine the widest patch of sky you could watch with just your eyes.",
-    follow:["Find the Perseids","#atlas/perseids"],
-    sources:[["American Meteor Society · Showers","https://www.amsmeteors.org/meteor-showers/"],
+    title:"Meteor radiants",mount:meteorLab,
+    problem:"Two measured trails cross at 5°. If one fitted line moves perpendicular to itself by 0.01 coordinate units, how far does their intersection move?",
+    solution:"The intersection slides along the other line by 0.01 / sin 5° ≈ 0.115 units. At 90° the same error would displace it by only 0.01. A small residual can coexist with large positional uncertainty when trail directions are nearly parallel.",
+    follow:["Locate the Perseid radiant","#atlas/perseids"],
+    sources:[["IMO · Observing methods","https://www.imo.net/observations/methods/visual-observation/minor/"],
       ["NASA · Perseids","https://science.nasa.gov/solar-system/meteors-meteorites/perseids/"]],
   },
   auroras:{
-    title:"What colours the northern lights?",mount:auroraLab,
-    intro:"One gas can produce two colours. Switch between red and green to see how height changes the light we see.",
-    task:"In the May 2024 replay, switch between Observed and Submitted at the same hour. Reports move between hours even though the sky people saw stays the same. A higher count cannot tell us how bright the aurora was.",
-    follow:["Explore the 2024 storm","#replay"],
-    sources:[["Canadian Space Agency · Aurora colours","https://www.asc-csa.gc.ca/eng/astronomy/northern-lights/colours-of-northern-lights.asp"],
-      ["NOAA · How auroras form","https://www.swpc.noaa.gov/phenomena/aurora"]],
+    title:"Auroral emission",mount:auroraLab,
+    problem:"At what collision rate does an excited oxygen atom have equal chances of losing its energy by radiation or by quenching?",
+    solution:"For independent constant rates A and q, the probability of emission is A / (A + q). Equal odds require q = A = 1 / τ. The red upper state reaches this threshold at 0.0091 s⁻¹, the green at 1.43 s⁻¹. Translating either threshold into altitude needs a density profile and state-specific rate coefficients.",
+    follow:["Compare sighting and submission times","#replay"],
+    sources:[["CSA · Emission heights","https://www.asc-csa.gc.ca/eng/astronomy/northern-lights/colours-of-northern-lights.asp"],
+      ["UNIS · Oxygen emission","https://aurora.unis.no/doc/PHD-Thesis-Charlotte-van-Hazendonk.pdf#page=36"],
+      ["NASA · Excited states","https://ntrs.nasa.gov/api/citations/19690020824/downloads/19690020824.pdf#page=72"]],
   },
 };
-const trials:Record<Topic,[string,string,string,()=>boolean]>={
-  planets:["Make Saturn’s rings almost disappear.","Choose Saturn in Planet view. Move Ring opening all the way to 0°.",
-    "Edge-on, the main rings look like a line. They’re typically only about ten metres thick.",
-    ()=>get("planetName").textContent==="Saturn" && get("portrait").getAttribute("aria-pressed")==="true" && (get("planetRange") as HTMLInputElement).value==="0"],
-  moon:["Find the half-lit Moon that grows brighter each night.","Look for a quarter phase between new and full Moon.",
-    "At first quarter we see half of the Moon’s disk lit, and it’s waxing.",
-    ()=>get("demonstration").querySelector(".moonlab-phase")?.textContent==="First quarter"],
-  stars:["Find the brightest star in this sample as seen from Earth.","Switch to From Earth and try Sirius.",
-    "Sirius wins from Earth. Switch to Equal distance and compare it with Rigel.",
-    ()=>!!document.querySelector('.starlab-mode [data-view="apparent"][aria-pressed="true"]') && document.querySelector<HTMLSelectElement>(".starlab-select")?.value==="32349"],
-  meteors:["Pick the radiant of this shower.","Trace each trail backward from the bright tip. The text clues describe the intersection.",
-    "The radiant is a perspective effect, just like two railway tracks meeting in the distance.",
-    ()=>!!document.querySelector('.meteorlab-answer[aria-disabled="true"]')],
-  auroras:["Isolate the glow that forms highest up.","Look for a band of oxygen above the green curtain.",
-    "Oxygen can glow red in the thin air around 300–400 km up.",
-    ()=>!!document.querySelector('[data-aurora="red"][aria-pressed="true"]')],
-};
 
-function challenge(topic:Topic) {
-  const [prompt,hint,why,done]=trials[topic];
-  const box=get("trial");
-  const button=box.querySelector("button")!;
-  const text=get("trialText");
-  text.textContent=prompt;
-  get("trialHint").textContent=hint;
-  button.onclick=()=>{
-    const note=get("trialHint");
-    note.hidden=!note.hidden;
-    button.setAttribute("aria-expanded",String(!note.hidden));
-    button.textContent=note.hidden?"Hint":"Hide hint";
-  };
-  function check(){
-    if(!done() || box.classList.contains("solved"))return;
-    box.classList.add("solved");
-    get("trialHint").hidden=true;
-    button.hidden=true;
-    get("trialLabel").textContent="Solved";
-    text.textContent=why;
-  }
-  const stage=get("demonstration");
-  for (const event of ["input","change","click","keydown"]) stage.addEventListener(event,check);
-}
-const symbols=["orbit","moon","stars","trails","aurora"] as const;
-let dispose:(()=>void)|undefined;
 const get=(id:string)=>document.getElementById(id)!;
+const menu=get("topicSwitch") as HTMLDetailsElement;
+const nav=get("chapters");
+nav.innerHTML=topics.map(t=>`<a href="#learn/${t.key}">${chapters[t.key].title}</a>`).join("");
+document.addEventListener("click",e=>{
+  if(!menu.contains(e.target as Node) || nav.contains(e.target as Node))menu.open=false;
+});
+menu.addEventListener("focusout",e=>{
+  if(e.relatedTarget && !menu.contains(e.relatedTarget as Node))menu.open=false;
+});
+menu.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && menu.open){
+    menu.open=false;
+    menu.querySelector("summary")!.focus();
+  }
+});
+
+let dispose:(()=>void)|undefined;
 export function learn(route:string|null) {
   dispose?.();dispose=undefined;
   const content=get("lesson");
   content.replaceChildren();
+  menu.open=false;
+  get("topicName").textContent="Topics";
+  for(const link of nav.querySelectorAll("a"))link.removeAttribute("aria-current");
   if (!route)return;
   const [page,key,phase]=route.split("/");
-  const studying=page==="quizzes";
   const heading=get("learnTitle");
-  const nav=get("chapters");
-  heading.innerHTML="Astronomy <em>"+(studying?"quizzes":"guide")+"</em>";
-  nav.hidden=studying;
-  if(studying) {
+  get("nextNight").hidden=page==="quizzes";
+  if(page==="quizzes") {
+    heading.textContent="Astronomy quizzes";
     document.title="Polarlichter · Astronomy quizzes";
     quizzes(content,key);
     return;
   }
-  const index=Math.max(0,topics.findIndex(t=>t.key===key));
-  const topic=topics[index],chapter=chapters[topic.key],next=topics[index+1];
-  document.title="Polarlichter · "+topic.name+" · Astronomy guide";
-  nav.innerHTML=topics.map((t,i)=>`<a href="#learn/${t.key}" ${i===index?'aria-current="page"':""}>
-    ${icon(symbols[i])}${t.name}</a>`).join("");
+  const topic=topics.find(t=>t.key===key)??topics[0],chapter=chapters[topic.key];
+  heading.textContent=chapter.title;
+  get("topicName").textContent=topic.name;
+  nav.querySelector(`[href="#learn/${topic.key}"]`)!.setAttribute("aria-current","page");
+  document.title="Polarlichter · "+chapter.title;
   content.innerHTML=`
-    <section aria-labelledby="chapterHeading">
-      <div class="${index===0?"sr":"topic-heading"}"><div><h2 id="chapterHeading">${chapter.title}</h2>
-        <p>${chapter.intro}</p></div>
-        ${index===0?"":`<a href="#quizzes/${topic.key}" class="lesson-action">Take the quiz ${icon("arrow")}</a>`}
-      </div>
-      <div id="trial">
-        <div class="trial-row"><span role="status"><b id="trialLabel">Challenge</b> <span id="trialText"></span></span>
-        <button aria-expanded="false" aria-controls="trialHint">Hint</button></div>
-        <p hidden id="trialHint"></p>
-      </div>
+    <section aria-labelledby="learnTitle">
+      ${topic.key==="planets"?"":'<h2 class="topic-heading">'+chapter.title+'</h2>'}
       <div id="demonstration"></div>
     </section>
-    <aside class="observing-task">
-      <h3>Try it in the sky</h3>
-      <p>${chapter.task}</p>
-      <a href="${chapter.follow[1]}">${chapter.follow[0]} ${icon("arrow")}</a>
-    </aside>
-    <footer><div>${chapter.sources.map(([name,url])=>`<a target="_blank" rel="noopener" href="${url}">${name} ${icon("arrowUpRight")}</a>`).join("")}</div>
-      <a href="${next?"#learn/"+next.key:"#quizzes"}">${next?"Next · "+next.name:"Try a quiz"} ${icon("arrow")}</a>
-    </footer>`;
+    <div class="lesson-tail">
+      <details class="theory">
+        <summary>Worked example</summary>
+        <div class="derivation">
+          <h3>${chapter.problem}</h3>
+          <p>${chapter.solution}</p>
+          <div class="references">${chapter.sources.map(([name,url])=>`<a target="_blank" rel="noopener" href="${url}">${name} ↗</a>`).join("")}</div>
+        </div>
+      </details>
+      <a href="#quizzes/${topic.key}" class="lesson-action">Practice problems →</a>
+      <a href="${chapter.follow[1]}">${chapter.follow[0]} ↗</a>
+    </div>`;
   const root=get("demonstration");
   dispose=topic.key==="moon"&&phase ? lunarLab(root,Number(phase)) : chapter.mount(root);
-  challenge(topic.key);
 }

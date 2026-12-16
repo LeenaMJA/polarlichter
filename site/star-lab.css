@@ -1,59 +1,53 @@
-.starlab {container:star-lab / inline-size}
+.starlab {container:star-lab / inline-size;--star-accent:#9fcaff}
 .starlab-shell {
-  --star-paper:#f7efdc; --star-gold:#ffda87; --star-grey:#bdccdd; --star-rule:#61728a80;
-  display:grid; grid-template-columns:minmax(0,1.95fr) minmax(274px,1fr);
-  background:radial-gradient(ellipse at 30% 44%,#142b46,#08132a 68%);
-  outline:1px solid #c6aa70b8; outline-offset:-7px;
-  color:var(--star-paper);padding:clamp(20px,3cqw,34px);
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(272px,1fr);
+  gap:clamp(28px,5cqw,75px);align-items:stretch;
 }
 .red-light .starlab-shell {filter:url(#redFilter)}
-.starlab-graph {min-width:0;display:flex;flex-direction:column;padding-right:3cqw}
-.starlab-shell button,.starlab-shell a {font-size:15px;color:var(--star-paper);min-height:40px}
-.starlab-shell button:focus-visible,.starlab-picker:focus-within,.starlab-shell a:focus-visible {outline:2px solid var(--star-gold);outline-offset:2px}
-.starlab-mode,.starlab-picks {display:flex;align-items:center;justify-content:center;column-gap:clamp(14px,3cqw,32px)}
-.starlab-mode button:before {content:"";width:10px;height:10px;border-radius:50%;border:1px solid currentColor}
-.starlab-mode [aria-pressed=true]:before {background:currentColor}
-.starlab-shell button[aria-pressed=true],.starlab-shell button:hover:not(:disabled),.starlab-shell a:hover {color:var(--star-gold)}
-.starlab-picks button {font:italic 480 19px/1 var(--serif)}
-.starlab-picks [aria-pressed=true] {text-decoration:underline;text-underline-offset:6px}
-.starlab-plot {position:relative;flex:1;min-height:clamp(328px,36cqw,432px);margin-block:10px}
+.starlab-graph {min-width:0;display:flex;flex-direction:column}
+.starlab-plot {position:relative;flex:1;min-height:clamp(320px,36cqw,450px);margin-block:10px}
 .starlab-plot canvas {position:absolute;width:100%;height:100%;cursor:crosshair}
-.starlab-info {align-self:center;border-left:1px solid var(--star-rule);padding:8px 0 8px 3cqw;min-width:0}
+.starlab-mode,.starlab-picks,.starlab-links {display:flex;align-items:center;gap:clamp(14px,2.6cqw,32px)}
+.starlab-mode {padding-left:35px}
+.starlab-picks {justify-content:center}
+.starlab-shell button,.starlab-shell a {min-height:38px;color:var(--soft);font-size:14px;font-weight:480}
+.starlab-shell button:focus-visible,.starlab-picker:focus-within,.starlab-shell a:focus-visible {outline:2px solid var(--star-accent);outline-offset:2px}
+.starlab-shell button[aria-pressed=true],.starlab-shell button:hover:not(:disabled),.starlab-shell a:hover {color:var(--star-accent)}
+.starlab-shell button[aria-pressed=true] {text-decoration:underline;text-underline-offset:7px}
+.starlab-info {align-self:center;min-width:0;color:var(--ink)}
 .starlab-picker {position:relative;display:block}
-.starlab-label {display:block;font:12px/1.4 var(--mono);letter-spacing:.06em;color:var(--star-grey);text-transform:uppercase}
-.starlab-name {display:block;font:450 clamp(29px,3.6cqw,39px)/1.04 var(--serif);letter-spacing:-.025em;margin:13px 0 4px;padding-right:25px;overflow-wrap:anywhere}
-.starlab-name:after {content:"";position:absolute;right:6px;bottom:16px;display:block;width:10px;height:10px;border:solid var(--star-gold);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.starlab-picker .starlab-select {position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
-.starlab-picker:hover .starlab-name {color:var(--star-gold)}
-.starlab-distance {font-size:15px;color:var(--star-grey)}
-.starlab-table {margin:20px 0}
-.starlab-table>div {display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--star-rule);padding:9px 0;font-size:14px}
-.starlab-table>div:last-child {border-bottom:1px solid var(--star-rule)}
-.starlab-table dd {margin:0;font:15px var(--mono)}
-.starlab-table .is-plotted {color:var(--star-gold)}
-.starlab-table .is-plotted dt {font-weight:650}
-.starlab-rank {font-size:15px;color:var(--star-gold)}
-.starlab-shell .starlab-story {font-size:15px;line-height:1.5;margin:5px 0 10px;color:var(--star-paper)}
-.starlab-shell .starlab-atlas {display:inline-flex;gap:9px;align-items:center;font-weight:550;text-underline-offset:4px}
-.starlab .starlab-caption {margin-top:14px;font-size:15px;line-height:1.55}
-.starlab-method {margin-top:7px}
-.starlab-method summary {font-size:14px;font-weight:600;color:var(--rust);padding:5px 0}
-.starlab-method p {font-size:14px;line-height:1.55;color:var(--soft)}
-.starlab-method p+p {margin-top:6px}
+.starlab-label,.starlab-distance,.starlab-rank,.starlab-relative {font-size:14px;color:var(--soft)}
+.starlab-name,.starlab-refname {display:block;color:var(--ink);padding-right:26px;overflow-wrap:anywhere}
+.starlab-name {font-size:clamp(31px,3.7cqw,46px);font-weight:480;line-height:1.1;letter-spacing:-.035em;margin:7px 0}
+.starlab-picker:after {content:"";position:absolute;right:6px;bottom:18%;display:block;width:8px;height:8px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.starlab-picker select {position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.starlab-picker:hover .starlab-name,.starlab-picker:hover .starlab-refname {color:var(--star-accent)}
+.starlab-table {margin:16px 0 9px}
+.starlab-table>div {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+.starlab-table dt {color:var(--soft)}
+.starlab-table dd {font:14px var(--mono);margin:0;white-space:nowrap}
+.starlab-table .is-plotted dd {color:var(--star-accent)}
+.starlab-relative {display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--thin);margin-top:18px;padding-top:17px}
+.starlab-relative>span:first-child {flex:none}
+.starlab-relative .starlab-refname {font-size:16px;font-weight:550;text-align:right}
+.starlab-relative:after {bottom:10px}
+.starlab-relative+.starlab-table {margin-top:8px}
+.starlab-links {justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:3px}
+.starlab-shell .starlab-atlas {display:inline-flex;align-items:center;gap:7px;color:var(--star-accent);text-decoration:none}
+.starlab-method {margin-top:14px;color:var(--soft)}
+.starlab-method summary {padding:8px 0;font-size:14px;font-weight:480}
+.starlab-method p {font-size:14px;line-height:1.6;max-width:82ch}
+.starlab-method p+p {margin-top:8px}
 @container star-lab (max-width:745px) {
-  .starlab-shell {grid-template-columns:minmax(0,1fr)}
-  .starlab-graph {padding:0}
-  .starlab-info {border:0;border-top:1px solid var(--star-rule);padding:20px 0 0;margin-top:11px}
-  .starlab-mode button {font-size:14px;gap:6px}
-  .starlab-picks button {font-size:17px}
-  .starlab-table {margin:15px 0}
+  .starlab-shell {grid-template-columns:minmax(0,1fr);gap:14px}
+  .starlab-mode {padding-left:0;justify-content:center}
+  .starlab-info {border-top:1px solid var(--thin);padding-top:14px}
+  .starlab-picks {justify-content:space-between;gap:6px}
+  .starlab-picks button {font-size:13px}
 }
 @container star-lab (max-width:345px) {
-  .starlab-shell {padding:16px}
-  .starlab-mode {gap:11px;flex-wrap:wrap}
-  .starlab-mode button {font-size:13px}
-  .starlab-picks {display:grid;grid-template-columns:1fr 1fr}
-  .starlab-table>div {font-size:13px}
+  .starlab-picks button {font-size:12px}
+  .starlab-mode button,.starlab-links a,.starlab-links button {font-size:13px}
 }
 @media(prefers-reduced-motion:reduce) {
   .starlab-shell button,.starlab-shell a {transition:none}

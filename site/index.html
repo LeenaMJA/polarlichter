@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f1e6">
+  <meta name="theme-color" content="#080b10">
   <title>Polarlichter · Astronomy guide</title>
   <!-- style -->
 </head>
@@ -16,26 +16,30 @@
 
   <header class="wrap">
     <div class="mast">
-      <div class="brand">
-        <svg viewBox="-24 -24 48 48" width="42" height="42" aria-hidden="true" fill="none" stroke="currentColor">
-          <circle r="15"/><circle r="18" stroke-dasharray="1 2"/>
-          <path d="M-22 0H22M0-22V22M-14-14L14 14M14-14L-14 14"/>
-          <path d="M0-23Q1-1 23 0Q1 1 0 23Q-1 1-23 0Q-1-1 0-23" fill="currentColor"/>
-        </svg>Polarlichter
+      <div class="identity">
+        <a class="brand" href="#learn">
+          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle r="10.5" cx="16" cy="16"/>
+            <ellipse rx="16" ry="4" cx="16" cy="16" transform="rotate(-35,16,16)"/>
+          </svg>Polarlichter
+        </a>
+        <details id="topicSwitch">
+          <summary><span id="topicName">Topics</span><span class="sr"> · Choose a topic</span></summary>
+          <nav id="chapters" aria-label="Astronomy topics"></nav>
+        </details>
       </div>
       <nav class="pages" aria-label="Explore Polarlichter">
-        <a href="#learn">Learn</a>
-        <a href="#atlas" aria-label="Star atlas"><span>Star </span>atlas</a>
-        <a href="#events" aria-label="Sky events"><span>Sky </span>events</a>
+        <a href="#learn">Guide</a>
+        <a href="#atlas" aria-label="Star atlas">Atlas</a>
+        <a href="#events" aria-label="Sky events">Events</a>
         <a href="#quizzes">Quizzes</a>
-        <a href="#replay" aria-label="Aurora replay"><span>Aurora </span>replay</a>
+        <a href="#replay" aria-label="Aurora replay">Replay</a>
       </nav>
       <button type="button" class="methods print-open" id="makePrint" aria-label="Make a sky print"><i data-icon="print"></i><span>Make a sky print</span></button>
       <a class="methods forecast" href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" aria-label="Open NOAA aurora forecast" target="_blank" rel="noopener"><span>Aurora forecast</span><i data-icon="arrowUpRight"></i></a>
       <button type="button" class="methods" aria-label="Data and methods" id="methods"><i data-icon="book"></i><span>Data &amp; methods</span></button>
     </div>
     <div class="intro">
-      <canvas id="plate" width="1300" height="360" aria-hidden="true"></canvas>
       <h1 id="title" tabindex="-1">Aurora replay</h1>
       <div class="details">
         <span><i data-icon="pin"></i>Ontario &amp; Québec</span>
@@ -45,12 +49,9 @@
     </div>
   </header>
   <main class="wrap" id="learning" hidden>
-    <div class="learn-head">
-      <h1 id="learnTitle" tabindex="-1">Astronomy <em>guide</em></h1>
-      <button id="nextNight" aria-haspopup="dialog"></button>
-    </div>
-    <nav id="chapters" aria-label="Astronomy topics"></nav>
+    <h1 class="sr" id="learnTitle" tabindex="-1">Astronomy guide</h1>
     <div id="lesson"></div>
+    <button id="nextNight" aria-haspopup="dialog"></button>
   </main>
   <main class="wrap" id="history">
     <div class="filters">

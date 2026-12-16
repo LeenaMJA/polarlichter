@@ -182,14 +182,13 @@ export function setupEvents(show: (id: string) => void, pause: () => void, atlas
       const first=upcomingPhases(new Date())[0];
       const when=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",dateStyle:"medium"}).format(first.time);
       teaser.removeAttribute("aria-haspopup");
-      teaser.innerHTML=icon("moon")+'<span><small>Next phase · '+when+'</small><b>'+first.name+'</b></span>'+icon("arrow");
+      teaser.textContent="Next phase · "+when+" · "+first.name+" →";
       teaser.onclick=()=>{location.hash="#learn/moon/"+first.step;};
       return;
     }
     teaser.setAttribute("aria-haspopup","dialog");
-    teaser.innerHTML=art(upcoming)+'<span><small>'+ (Date.parse(upcoming.start)<=Date.now()?"Viewing now":"Up next")+
-      ' · '+upcoming.date+'</small><b>'+upcoming.title+'</b></span>'+icon("arrow");
-    illustrate(teaser);
+    teaser.textContent=(Date.parse(upcoming.start)<=Date.now()?"Viewing now":"Next event")+
+      " · "+upcoming.date+" · "+upcoming.title+" →";
     teaser.onclick=()=>{
       details(upcoming,Date.parse(upcoming.end)<=Date.now());
       show("event");

@@ -1,6 +1,6 @@
 import { extraPlate } from "./extra-plates";
 // Small two-ink illustrations. A seeded pen keeps stipple fixed on resize.
-const ink="#142d39", copper="#ad412b", paper="#f6f1e6";
+const ink="#becdd9", copper="#92bdf2", paper="#080b10";
 const tau=Math.PI*2;
 function pen(canvas:HTMLCanvasElement) {
   const c=canvas.getContext("2d")!;
@@ -71,19 +71,6 @@ function pen(canvas:HTMLCanvasElement) {
     for(const a of [1,2.1,3.45,5]) oval(Math.cos(a)*w,Math.sin(a)*h,3.4,3.4,ink,1,ink);
     c.restore();
   }
-  function moonSequence() {
-    for (const radius of [1010,1030]) oval(650,1146,radius,radius,ink,1);
-    for(let i=-45;i<=45;i++) {
-      const a=i/75;
-      line(650+1030*Math.sin(a),1146-1030*Math.cos(a),650+(i%5?1024:1014)*Math.sin(a),1146-(i%5?1024:1014)*Math.cos(a),ink,1);
-    }
-    for(let i=-3;i<=3;i++) {
-      const a=i*.196, x=650+1020*Math.sin(a), y=1146-1020*Math.cos(a);
-      const r=i===0?80:58-6*Math.abs(i);
-      if(i===0) {burst(x,y,r+6,copper); oval(x,y,r+5,r+5,copper,1.3);}
-      globe(x,y,r,i/3.2,i===0?copper:ink,i===0);
-    }
-  }
   function mountains(w:number,y:number,trees:boolean) {
     for(let j=0;j<3;j++) {
       let h=0;
@@ -104,27 +91,6 @@ function pen(canvas:HTMLCanvasElement) {
       const x=rand()*w,v=y+43+rand()**2*33;
       line(x,v,x+rand()*41,v,ink,1.2);
     }
-  }
-  function curtains() {
-    for(let i=0;i<1030;i+=1.9) {
-      const t=i/1030, x=1210-i;
-      const lower=153+51*Math.sin(t*5)-31*Math.sin(t*11)+14*Math.cos(t*25);
-      const h=Math.min(lower-16,60+rand()*60+19*Math.sin(t*67))*Math.sin(Math.PI*t)**.52;
-      line(x,lower,x-58*t,lower-h, i%19<2.9?copper:ink,rand()*1.4+.55);
-      if(i%7<3) line(x,lower+3,x-4,lower+rand()*16,ink,.9);
-    }
-    mountains(1300,242,true);
-    globe(175,114,44,-.76,copper);
-    burst(175,114,47,copper);
-  }
-  function model() {
-    for(let i=0;i<3;i++) orbit(710,180,500-i*84,74+i*14,.08-i*.133);
-    for(let j=-3;j<=3;j++) oval(710,180,36+32*Math.abs(j),134,ink,1.2);
-    oval(710,180,134,134,ink,2);
-    line(643,26,777,334,copper,2);
-    orbit(710,180,151,47,.4);
-    burst(710,180,51,copper);
-    globe(710,180,48,.5,copper);
   }
   function vignette(n:number) {
     scatter(540,320,62);
@@ -177,29 +143,12 @@ function pen(canvas:HTMLCanvasElement) {
       c.restore();
     }
   }
-  return {scatter,moonSequence,curtains,model,vignette,rand,line,oval,star,globe,burst,orbit,mountains};
-}
-export function banner() {
-  const p=pen(document.getElementById("plate") as HTMLCanvasElement);
-  p.scatter(1300,350,170);
-  if(document.body.classList.contains("show-events")) p.moonSequence();
-  else if(document.body.classList.contains("show-atlas")) p.model();
-  else p.curtains();
+  return {scatter,vignette,rand,line,oval,star,globe,mountains};
 }
 export function illustrate(root:HTMLElement) {
   for(const canvas of root.querySelectorAll<HTMLCanvasElement>("[data-plate]")) {
     const index=Number(canvas.dataset.plate);
-    if (index===11) {
-      const p=pen(canvas);
-      p.scatter(540,320,112);
-      p.orbit(270,160,221,66,-.47);
-      p.burst(270,160,85,ink);p.star(270,160,84,copper);
-      p.star(122,205,35,ink);p.star(437,98,25,ink);
-    } else if(index===12) {
-      const c=canvas.getContext("2d")!;
-      c.save();c.translate(-94,42);c.scale(.55,.79);
-      pen(canvas).curtains();c.restore();
-    } else if (index>=7) extraPlate(canvas,index,pen(canvas));
+    if (index>=7) extraPlate(canvas,index,pen(canvas));
     else pen(canvas).vignette(index);
   }
 }

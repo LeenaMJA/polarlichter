@@ -4,20 +4,20 @@ import { icon } from "./icons";
 // shape a fictional landscape and are independent of the observation data.
 const colours = {
   all: {
-    label:"All colours", title:"A curtain of light", height:"Three example layers",
-    story:"Electrons follow Earth’s magnetic field into the upper atmosphere. They transfer energy to atoms and molecules, which release light as they settle back to lower energy states. Isolate a colour to trace its source.",
+    label:"All", title:"Auroral spectrum", height:"O I · N₂ · N₂⁺",
+    story:"Precipitating electrons excite the upper atmosphere. The red and green oxygen lines separate in altitude because collisions suppress the longer-lived red emission more efficiently.",
   },
   red: {
     label:"Red", title:"Oxygen", height:"300–400 km",
-    story:"Look above the folds for a soft red glow. High up, the air is thin enough for excited oxygen atoms to give off red light before another collision takes their energy.",
+    story:"The 630.0 nm line comes from neutral oxygen (¹D → ³P). Its upper state has a radiative lifetime of about 110 s. In denser air, collisions usually remove the excitation before emission.",
   },
   green: {
     label:"Green", title:"Oxygen", height:"100–300 km",
-    story:"Follow the bright green folds down towards the horizon. Oxygen can give off green light at lower altitudes too. Green is the most common auroral colour seen from the ground.",
+    story:"The 557.7 nm transition (¹S → ¹D) leaves oxygen in the upper state of the red line. The ¹S lifetime is only about 0.7 s, so green emission can survive at higher collision rates.",
   },
   pink: {
     label:"Pink", title:"Nitrogen", height:"Around 100 km",
-    story:"Trace the narrow fringe below the green curtain. When energetic electrons reach this deeper, denser air, collisions with nitrogen molecules can produce a pink or dark red edge.",
+    story:"More energetic electrons penetrate deeper. Prompt red bands from molecular nitrogen (N₂) can overlap blue bands from its ion (N₂⁺), including the 427.8 nm band, to produce a pink fringe.",
   },
 };
 type Selection=keyof typeof colours;
@@ -224,6 +224,32 @@ function renderScene(width:number,height:number) {
   };
 }
 
+// Independent constant rates for radiation (1/τ) and quenching (q).
+// The common q isolates the lifetime effect. Real rates vary with state,
+// temperature and the local densities of the collision partners.
+function emissionModel(root:HTMLElement) {
+  const rate=root.querySelector<HTMLInputElement>(".auroralab-rate")!;
+  const reading=root.querySelector<HTMLElement>(".auroralab-rate-value")!;
+  const result=root.querySelector<HTMLElement>(".auroralab-result")!;
+  function update() {
+    const q=10**rate.valueAsNumber;
+    const value=String(Number(q.toPrecision(3)));
+    reading.textContent=value+" s⁻¹";
+    rate.setAttribute("aria-valuetext",value+" per second");
+    const fraction=(lifetime:number)=>100/(1+q*lifetime);
+    const red=fraction(110),green=fraction(.7);
+    for(const [state,p] of [["red",red],["green",green]] as const) {
+      const output=root.querySelector<HTMLElement>(".auroralab-"+state+"-fraction")!;
+      output.textContent=p.toFixed(1)+"%";
+      output.style.setProperty("--yield",p+"%");
+    }
+    result.textContent="Radiative fraction for the red upper state "+red.toFixed(1)+
+      " percent, green upper state "+green.toFixed(1)+" percent.";
+  }
+  rate.oninput=update;
+  update();
+}
+
 export function auroraLab(root:HTMLElement):()=>void {
   root.innerHTML=`<figure class="auroralab-figure">
     <div class="auroralab-scene">
@@ -242,8 +268,30 @@ export function auroraLab(root:HTMLElement):()=>void {
       <div><strong class="auroralab-title"></strong><span class="auroralab-height"></span></div>
       <p class="auroralab-story" role="status"></p>
     </div>
-    <figcaption>Illustrative view with approximate heights. Gas, air density, altitude and particle energy all affect colour. This scene shows no measured brightness or forecast.</figcaption>
-  </figure>`;
+    <figcaption>Simulated colours and approximate emission heights. The illustration is independent of reported sightings.</figcaption>
+  </figure>
+  <details class="auroralab-model">
+    <summary>Emission model</summary>
+    <div class="auroralab-calculation">
+      <div>
+        <p>What fraction of excited oxygen atoms emit a photon before a collision removes their energy?</p>
+        <p class="auroralab-equation"><span aria-hidden="true">P = 1 / (1 + qτ)</span><span class="sr">Radiative probability equals one divided by the sum of one and the product of the quenching rate and radiative lifetime.</span></p>
+        <p>Radiation and quenching compete at constant rates 1/τ and q. When q equals 1/τ, either outcome is equally likely.</p>
+      </div>
+      <div>
+        <label for="auroralab-rate">Quenching rate, q <span class="auroralab-rate-value" aria-hidden="true"></span></label>
+        <input type="range" class="auroralab-rate" id="auroralab-rate" min="-3" max="1" step="0.1" value="-1" aria-describedby="auroralab-scale">
+        <div id="auroralab-scale">Logarithmic scale · 0.001 to 10 s⁻¹</div>
+        <dl aria-label="Radiative probabilities">
+          <div><dt>Red · ¹D · 110 s</dt><dd class="auroralab-red-fraction"></dd></div>
+          <div><dt>Green · ¹S · 0.7 s</dt><dd class="auroralab-green-fraction"></dd></div>
+        </dl>
+        <span class="sr auroralab-result" role="status" aria-atomic="true"></span>
+      </div>
+    </div>
+    <p class="auroralab-assumptions">Both states use the same q to isolate the effect of lifetime. The probabilities include all radiative branches. Predicting line brightness also requires excitation rates, branching fractions and state-specific quenching.</p>
+  </details>`;
+  emissionModel(root);
   const canvas=root.querySelector("canvas")!;
   const guide=root.querySelector<HTMLElement>(".auroralab-guide")!;
   const labels=root.querySelector<HTMLButtonElement>(".auroralab-labels")!;

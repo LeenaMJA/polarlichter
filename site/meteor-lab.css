@@ -1,54 +1,22 @@
 .meteorlab {container:meteor-lab / inline-size;margin:0}
-.meteorlab-shell {
-  --meteor-cream:#f7efdc;--meteor-gold:#ffda87;
-  position:relative;padding:0 0 21px;color:var(--meteor-cream);background:#050c16;
-}
-.meteorlab-shell:after {
-  content:"";position:absolute;inset:6px;border:1px solid #c6aa70ad;pointer-events:none;
-}
-.red-light .meteorlab-shell {filter:url(#redFilter)}
-.meteorlab-head,.meteorlab-tools {
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding-inline:clamp(21px,4cqw,42px);
-}
-.meteorlab-head {padding-top:24px;background:#030916;flex-direction:row-reverse}
-.meteorlab-head strong {font:470 clamp(23px,3cqw,35px)/1.1 var(--serif);letter-spacing:-.025em}
-.meteorlab-round {font:12px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--meteor-gold)}
-.meteorlab-sky {position:relative;height:clamp(292px,43cqw,504px);isolation:isolate}
+.meteorlab button.meteorlab-sky {display:block;width:100%;height:clamp(292px,46cqw,500px);cursor:crosshair;background:#030916}
+.red-light .meteorlab-sky canvas {filter:url(#redFilter)}
 .meteorlab-sky canvas {width:100%;height:100%}
-.meteorlab-sky button {
-  transform:translate(-50%,-50%);position:absolute;display:grid;place-items:center;
-  width:44px;height:44px;border-radius:50%;border:1px solid var(--meteor-cream);
-  color:var(--meteor-cream);background:#081931c7;box-shadow:0 0 0 4px #0819315c;
-  font:500 17px/1 var(--mono);text-shadow:0 1px 2px #0008;
-}
-.meteorlab-sky button.meteorlab-miss {text-decoration:line-through 2px}
-.meteorlab-sky button.meteorlab-answer {
-  color:#07142c;background:var(--meteor-gold);border-color:var(--meteor-gold);
-  text-shadow:none;box-shadow:0 0 0 4px #ffc85b3d,0 0 26px #ffc85b94;
-}
-.meteorlab-sky button[aria-disabled=true] {cursor:default}
-.meteorlab-sky button:hover:not(:disabled) {background:var(--meteor-cream);color:#07142c;text-shadow:none}
-.meteorlab-shell button:focus-visible {outline:2px solid var(--meteor-gold);outline-offset:4px}
-.meteorlab-tools {min-height:55px}
-.meteorlab-tools button {gap:9px;min-height:44px;font-size:15px}
-.meteorlab-tools button:hover:not(:disabled),.meteorlab-tools [aria-pressed=true] {color:var(--meteor-gold)}
-.meteorlab-tools [aria-pressed=true] {text-decoration:underline;text-underline-offset:5px}
-.meteorlab-tools svg {width:18px;height:18px}
-.meteorlab-shell .meteorlab-status {
-  color:#d0ddea;margin:0 clamp(21px,4cqw,42px);
-  padding:13px 0 0;font-size:15px;line-height:1.52;border-top:1px solid #68799677
-}
-.meteorlab figcaption {margin-top:14px;font-size:15px;line-height:1.55}
-.meteorlab summary {font-size:14px;font-weight:600;color:var(--rust);padding:5px 0}
-.meteorlab figcaption .meteorlab-note,.meteorlab figcaption .meteorlab-clue {font-size:14px;color:var(--soft)}
-@container meteor-lab (max-width:430px) {
-  .meteorlab-head {align-items:flex-start;flex-direction:column}
-  .meteorlab-round {font-size:11px}
-  .meteorlab-tools button {font-size:14px;gap:6px}
-  .meteorlab-tools svg {width:16px}
-  .meteorlab-shell .meteorlab-status {font-size:14px}
-}
-@media(prefers-reduced-motion:reduce) {
-  .meteorlab button {transition:none}
+.meteorlab-tools {display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--thin)}
+.meteorlab-tools button {min-height:44px;font-weight:550;font-size:14px;color:var(--soft)}
+.meteorlab-tools .meteorlab-fit,.meteorlab-tools button:hover {color:var(--ink)}
+.meteorlab-tools [aria-pressed=true] {box-shadow:inset 0 -1px currentColor}
+.meteorlab-tools svg {width:16px;height:16px}
+.meteorlab .meteorlab-status {margin:16px 0 6px;font:13px/1.7 var(--mono);color:var(--ink)}
+.meteorlab figcaption {max-width:77ch;font-size:14px;line-height:1.55}
+.meteorlab figcaption p {margin:0 0 12px;color:var(--soft)}
+.meteorlab summary {padding:9px 0;font-weight:550;cursor:pointer;color:var(--ink)}
+.meteorlab summary::marker {color:var(--soft)}
+.meteorlab summary+p {margin-top:10px}
+.meteorlab table {max-width:530px;font:13px/1.5 var(--mono);color:var(--ink)}
+.meteorlab caption {text-align:left;font:14px/1.5 "DM Sans",sans-serif;color:var(--soft);margin-bottom:8px}
+.meteorlab th,.meteorlab td {padding:6px 0;text-align:right;border-bottom:1px solid var(--thin)}
+.meteorlab th:first-child {text-align:left}
+@container meteor-lab (max-width:360px) {
+  .meteorlab table {font-size:11px}
 }

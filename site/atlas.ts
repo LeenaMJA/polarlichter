@@ -250,7 +250,7 @@ export function setupAtlas(events:EventDate[], replayTime:()=>Date, show:(name:s
   get("red").onclick=()=>{
     const on = document.body.classList.toggle("red-light");
     get("red").setAttribute("aria-pressed",String(on));
-    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content=on?"#090202":"#f6f1e6";
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content=on?"#090202":"#080b10";
   };
   get("skyHelp").onclick=()=>{stop(); show("aboutMap");};
   function preview() {
@@ -319,7 +319,7 @@ export function setupAtlas(events:EventDate[], replayTime:()=>Date, show:(name:s
     active=key!==null;
     if (key===null) {
       document.body.classList.remove("red-light");
-      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content="#f6f1e6";
+      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content="#080b10";
       get("red").setAttribute("aria-pressed","false");
     } else if (key.startsWith("star/")) {
       choose("tonight",undefined,key.slice(5));

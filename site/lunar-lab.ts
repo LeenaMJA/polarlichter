@@ -1,19 +1,19 @@
 // A Sun-relative orbit. At new Moon the Sun is to the left in the plan view.
 // The period is the mean time from one new Moon to the next.
 import { icon } from "./icons";
-import { NextMoonQuarter, SearchMoonQuarter } from "astronomy-engine";
+import { Body, Illumination, MoonPhase, NextMoonQuarter, SearchMoonPhase, SearchMoonQuarter } from "astronomy-engine";
 
 const cycle = 2953; // hundredths of a day
 const tau = Math.PI * 2;
 const phases = [
-  ["New Moon", "The Moon is in the Sun’s direction. Its lit side faces away from us, so the Moon usually disappears into the daytime sky."],
-  ["Waxing crescent", "Look low in the west after sunset. As the Moon moves away from the Sun in our sky, a little more of its day side comes into view each evening."],
-  ["First quarter", "A quarter of the cycle has passed. The Sun and Moon are about 90° apart in our sky, so we see half of the disk lit. Look up around sunset."],
-  ["Waxing gibbous", "The bright part is still growing. Gibbous means more than half of the disk is lit. Look for this shape before sunset and into the evening."],
-  ["Full Moon", "The Moon is opposite the Sun in our sky, so we see its day side. Watch it rise around sunset. Most months it passes above or below Earth’s shadow."],
-  ["Waning gibbous", "The bright part is shrinking. The Moon now rises after sunset and can linger in the western sky after sunrise."],
-  ["Last quarter", "We see half of the disk lit again. Compare the bright side with first quarter. The Moon rises around midnight and stays up through the morning."],
-  ["Waning crescent", "Only a sliver of the Moon’s day side still faces us. Look low in the east before dawn as the Moon draws closer to the Sun in our sky."],
+  ["New Moon", "At conjunction the ecliptic longitudes coincide. A solar eclipse also requires the Moon to be near a node, where its orbit crosses the ecliptic."],
+  ["Waxing crescent", "Near conjunction the lit fraction grows as D²/4 for D in radians. Doubling a small angle nearly quadruples the illuminated area."],
+  ["First quarter", "At D = 90° the terminator projects onto a diameter. The lit fraction grows fastest here, by about 10.6 percentage points per day."],
+  ["Waxing gibbous", "At D = 135° the lit fraction is 0.854. Its growth slows toward opposition because the terminator approaches the limb in projection."],
+  ["Full Moon", "At opposition the lit fraction reaches a maximum. Even 10° to either side, k is still 0.992. A nearly full disk constrains the time of opposition poorly."],
+  ["Waning gibbous", "At 225° the disk has the same lit fraction as at 135°. The sign of sin D reverses, so the fraction now decreases."],
+  ["Last quarter", "D = 270° places the Moon 90° west of the Sun. The projected terminator again bisects the disk, this time with the opposite half illuminated."],
+  ["Waning crescent", "A 27.32-day sidereal orbit ends before the next conjunction. Earth’s motion around the Sun adds about 2.21 days to the phase cycle."],
 ];
 
 function random(seed:number) {
@@ -109,6 +109,7 @@ const css=`
 .moonlab-controls{display:flex;align-items:center;gap:15px;padding:13px 0 10px}
 .moonlab-controls .moonlab-play{width:38px;height:38px;flex:none;background:var(--ink);color:var(--paper);border-radius:50%}
 .moonlab-controls .moonlab-play:hover{background:var(--rust);color:var(--paper)}
+.moonlab-now{min-height:38px;min-width:40px;color:var(--rust);font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .moonlab-controls output,.moonlab-controls span,.moonlab-light{font:13px var(--mono)}
 .moonlab-controls output{min-width:9ch}
 .moonlab-controls span{color:var(--soft)}
@@ -118,31 +119,34 @@ const css=`
 .moonlab-stops button[aria-pressed=true]{color:var(--rust);box-shadow:inset 0 3px currentColor;font-weight:680}
 .moonlab-stops svg{flex:none;width:24px;height:24px}
 .moonlab-readout{display:grid;grid-template-columns:minmax(215px,30%) 1fr;gap:18px;padding:20px 0 10px}
-.moonlab-phase{display:block;font:500 27px/1.18 var(--serif);letter-spacing:-.025em}
+.moonlab-phase{display:block;font:500 23px/1.18 var(--serif);letter-spacing:-.025em}
 .moonlab-light{color:var(--rust)}
-.moonlab-readout p{font-size:16px;max-width:60ch;line-height:1.55;margin:0}
+.moonlab-geometry{font:13px/1.65 var(--mono);color:var(--rust)}
+.moonlab-readout p{font-size:15px;max-width:62ch;line-height:1.5;margin:4px 0 0}
+.moonlab-ephemeris:not(:empty){margin-bottom:10px;font-size:14px;line-height:1.55;color:var(--ink)}
 .moonlab-figure figcaption{font-size:13px;color:var(--soft);line-height:1.55}
+.phase-calendar summary{font-weight:500;font-size:14px;color:var(--rust);padding:6px 0}
 @container(max-width:730px){
   .moonlab-stops{grid-template-columns:repeat(4,1fr)}
   .moonlab-stops button{justify-content:center;flex-direction:row;padding:10px 3px;font-size:13px}
   .moonlab-readout{display:block;padding-top:14px}
   .moonlab-phase{display:inline-block;margin-right:14px}
-  .moonlab-readout p{margin-top:6px}
+  .moonlab-geometry{margin-top:6px}
 }
 @container(max-width:520px){
   .moonlab-controls{gap:9px}
   .moonlab-controls span{display:none}
   .moonlab-stops button{flex-direction:column;justify-content:flex-start;gap:5px;font-size:12px;padding:8px 2px}
   .moonlab-stops svg{width:20px;height:20px}
-  .moonlab-readout p{font-size:15px}
+  .moonlab-phase{font-size:19px}
 }`;
 
 // Clip the bright part of each phase icon with a semicircle and a half ellipse.
 function glyph(i:number) {
-  const dark='<circle cx="12" cy="12" r="11" fill="currentColor"/>';
+  const dark='<circle cx="12" cy="12" r="11" fill="var(--paper)" stroke="currentColor"/>';
   const lit = i===0 ? "" : i===4 ? '<circle cx="12" cy="12" r="9.7"/>'
     : `<path d="M12 2.3 A9.7 9.7 0 0 ${i<4?1:0} 12 21.7 A${i%2?6.86:0} 9.7 0 0 ${i===3||i===7?1:0} 12 2.3"/>`;
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="var(--paper)">${dark}${lit}</svg>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${dark}${lit}</svg>`;
 }
 
 const eastern = new Intl.DateTimeFormat("en-US",{timeZone:"America/Toronto",
@@ -185,25 +189,32 @@ export function lunarLab(root:HTMLElement, phaseIndex?:number):()=>void {
       <canvas role="img"></canvas>
       <span class="moonlab-drag" aria-hidden="true"></span>
       <div class="moonlab-controls">
-        <button class="moonlab-play" aria-label="Play lunar cycle">${icon("play")}</button>
+        <button type="button" class="moonlab-play" aria-label="Play lunar cycle">${icon("play")}</button>
         <output aria-live="off"></output>
-        <input class="moonlab-range" type="range" min="0" max="${cycle}" value="1107" step="1" aria-label="Days since new Moon">
+        <input class="moonlab-range" type="range" min="0" max="${cycle}" value="${3*cycle/8}" step="0.125" aria-label="Days since new Moon">
         <span>29.53 days</span>
+        <button type="button" class="moonlab-now" aria-label="Now, compare with the lunar ephemeris">Now</button>
       </div>
       <div class="moonlab-stops" role="group" aria-label="Jump to a Moon phase">
         ${phases.map(([name],i)=>`<button aria-pressed="false">${glyph(i)}${name}</button>`).join("")}
       </div>
       <div class="moonlab-readout">
         <div><strong class="moonlab-phase" role="status"></strong><span class="moonlab-light"></span></div>
-        <p></p>
+        <div>
+          <div class="moonlab-geometry">Model · <span class="moonlab-angle"></span> · <span class="moonlab-fraction"></span></div>
+          <p></p>
+        </div>
       </div>
-      <figcaption>One idealized 29.53-day cycle, with north up on the Moon. Sizes, distances and terrain are illustrative. This model leaves out eclipses and variations in orbital speed.</figcaption>
+      <div class="moonlab-ephemeris" role="status"></div>
+      <figcaption>D measures ecliptic longitude eastward from the Sun to the Moon as seen from Earth.
+        The illuminated fraction k = (1 − cos D)/2 assumes coplanar orbits and parallel sunlight.
+        Uniform 29.53-day model without eclipses. Scale and terrain are illustrative.</figcaption>
     </figure>
-    <section class="phase-calendar" aria-label="Next four Moon phases">
-      <h3>Next four Moon phases</h3>
-      <p>Approximate phase times in Eastern time. Pick one to see its shape. The Moon may be below your horizon.</p>
+    <details class="phase-calendar">
+      <summary>Next four Moon phases</summary>
+      <p>Approximate geocentric phase times in Eastern time. Select a date to see the idealized geometry. The Moon may be below your horizon.</p>
       <div class="phase-list"></div>
-    </section>`;
+    </details>`;
   phaseDates(root.querySelector<HTMLElement>(".phase-list")!);
   const canvas=root.querySelector("canvas")!;
   const handle=root.querySelector<HTMLElement>(".moonlab-drag")!;
@@ -213,7 +224,11 @@ export function lunarLab(root:HTMLElement, phaseIndex?:number):()=>void {
   const play=root.querySelector<HTMLButtonElement>(".moonlab-play")!;
   const phase=root.querySelector<HTMLElement>(".moonlab-phase")!;
   const light=root.querySelector<HTMLElement>(".moonlab-light")!;
-  const story=root.querySelector("p")!;
+  const angleLabel=root.querySelector<HTMLElement>(".moonlab-angle")!;
+  const fractionLabel=root.querySelector<HTMLElement>(".moonlab-fraction")!;
+  const ephemeris=root.querySelector<HTMLElement>(".moonlab-ephemeris")!;
+  const nowButton=root.querySelector<HTMLButtonElement>(".moonlab-now")!;
+  const story=root.querySelector<HTMLElement>(".moonlab-readout p")!;
   const stops=root.querySelectorAll<HTMLButtonElement>(".moonlab-stops button");
   const disk=lunarDisk();
   let step=-1, playing=0, frame=0, closed=false;
@@ -325,10 +340,16 @@ export function lunarLab(root:HTMLElement, phaseIndex?:number):()=>void {
     circle(mx,my,R,"","#eee4d54a",.85);
     text("NORTH UP",mx,h-15,"#c8d1d7");
   }
+  function longitude(degrees:number) {
+    return "D = "+((Math.round(degrees*10)%3600)/10).toFixed(1)+"°";
+  }
   function refresh() {
     const day=range.valueAsNumber;
-    const lit=Math.round(50*(1-Math.cos(tau*day/cycle)));
-    const next=lit===0?0:lit===100?4:day<cycle/2?(lit<50?1:lit===50?2:3):(lit>50?5:lit===50?6:7);
+    const fraction=(1-Math.cos(tau*day/cycle))/2;
+    // The four principal phases are instants. Rounding the displayed percentage
+    // would misclassify almost two days around new and full Moon.
+    const quarters=4*(day%cycle)/cycle;
+    const next=Math.floor(quarters)+Math.ceil(quarters);
     if(next!==step) {
       step=next;
       phase.textContent=phases[step][0];
@@ -337,8 +358,10 @@ export function lunarLab(root:HTMLElement, phaseIndex?:number):()=>void {
       stops.forEach((stop,i)=>stop.setAttribute("aria-pressed",String(i===step)));
     }
     output.textContent="Day "+(day/100).toFixed(2);
-    light.textContent=lit+"% illuminated";
-    range.setAttribute("aria-valuetext",output.textContent+", "+phase.textContent+", "+light.textContent);
+    light.textContent=Math.round(100*fraction)+"% illuminated";
+    angleLabel.textContent=longitude(360*day/cycle);
+    fractionLabel.textContent="k = "+fraction.toFixed(3);
+    range.setAttribute("aria-valuetext",[output,phase,light,angleLabel,fractionLabel].map(el=>el.textContent).join(", "));
     if(!frame) frame=requestAnimationFrame(()=>{frame=0;draw();});
   }
   function pause() {
@@ -349,10 +372,30 @@ export function lunarLab(root:HTMLElement, phaseIndex?:number):()=>void {
     play.setAttribute("aria-label","Play lunar cycle");
   }
   function jump(day:number) {
-    pause();range.valueAsNumber=Math.round(day);refresh();
+    pause();
+    ephemeris.textContent="";
+    range.valueAsNumber=day;
+    refresh();
   }
+  nowButton.onclick=()=>{
+    // Synchronize both clocks at conjunction. Setting D to MoonPhase directly
+    // would hide the drift caused by the assumption of uniform orbital motion.
+    const now=new Date(), conjunction=SearchMoonPhase(0,now,-32);
+    if(!conjunction) {
+      pause();
+      ephemeris.textContent="No recent new Moon found. Check the device date.";
+      return;
+    }
+    const age=(now.getTime()-conjunction.date.getTime())/86400000;
+    jump((age*100)%cycle);
+    const k=Illumination(Body.Moon,now).phase_fraction;
+    const wrap=age*100>=cycle?" The model has begun another cycle.":"";
+    ephemeris.textContent=`Ephemeris · ${civilDate.format(now)}, ${eastern.format(now)} · ${longitude(MoonPhase(now))} · k = ${k.toFixed(3)}. `+
+      `${age.toFixed(2)} days since new Moon.${wrap} The Moon’s orbital speed and ecliptic latitude vary.`;
+  };
   play.onclick=()=>{
     if(playing) {pause();return;}
+    ephemeris.textContent="";
     play.innerHTML=icon("pause");
     play.setAttribute("aria-label","Pause lunar cycle");
     const start=performance.now(),initial=range.valueAsNumber;
@@ -363,7 +406,7 @@ export function lunarLab(root:HTMLElement, phaseIndex?:number):()=>void {
     }
     playing=requestAnimationFrame(tick);
   };
-  range.oninput=()=>{pause();refresh();};
+  range.oninput=()=>{pause();ephemeris.textContent="";refresh();};
   range.onkeydown=e=>{
     if(["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(e.key)) {
       e.preventDefault();

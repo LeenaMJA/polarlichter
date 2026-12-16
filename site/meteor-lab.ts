@@ -4,36 +4,43 @@ type XY = { x:number; y:number };
 type Trail = { head:XY; tail:XY };
 type Ctx = CanvasRenderingContext2D;
 const tau=Math.PI*2;
-const letters=["A","B","C"];
 function sequence(seed:number) {
   return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
 }
 
-// The projected paths of parallel grains meet at a vanishing point. Use
-// fractions of the frame so resizing preserves each line and its intersection.
-function shower(origin:XY, markers:XY[], rand:()=>number) {
-  const trails:Trail[]=[];
-  const angles:number[]=[];
-  for (let i=0;i<900 && trails.length<7;i++) {
-    const angle=rand()*tau;
-    if (angles.some(a=>Math.cos(a-angle)>.968)) continue;
-    const u=Math.cos(angle),v=Math.sin(angle);
-    const max=Math.min((u>0?.94-origin.x:.06-origin.x)/u,(v>0?.66-origin.y:.057-origin.y)/v);
-    if (max<.206) continue;
-    const end=max*(.74+rand()*.25), start=Math.max(.106,end*(.46+rand()*.22));
-    if(end-start<.092) continue;
-    // Leave space around every tappable marker, including along a traced path.
-    if(markers.some(p=>{
-      if (p===origin) return false;
-      const dx=p.x-origin.x,dy=p.y-origin.y;
-      const t=Math.min(end,Math.max(0,u*dx+v*dy));
-      return Math.hypot(dx-u*t,dy-v*t)<.101;
-    })) continue;
-    const at=(r:number)=>({x:origin.x+u*r,y:origin.y+v*r});
-    trails.push({head:at(end),tail:at(start)});
-    angles.push(angle);
-  }
-  return trails;
+// Seeded synthetic observations. Displace each line perpendicular to its
+// original direction. Fit the same quantized endpoints shown in the table.
+function shower(rand:()=>number):Trail[] {
+  const origin={x:.28+.44*rand(),y:.25+.2*rand()};
+  const phase=rand()*tau;
+  return Array.from({length:7},(_,i)=>{
+    const angle=phase+tau*(i+.4*(rand()-.5))/7;
+    const u=Math.cos(angle),v=Math.sin(angle),offset=(rand()-.5)*.026;
+    const x=origin.x-v*offset,y=origin.y+u*offset;
+    const limit=Math.min(((u>0?.94:.06)-x)/u,((v>0?.66:.05)-y)/v);
+    const end=limit*(.85+rand()*.14);
+    const at=(r:number)=>({x:+(x+u*r).toFixed(4),y:+(y+v*r).toFixed(4)});
+    return {head:at(end),tail:at(end*(.47+rand()*.14))};
+  });
+}
+
+// The signed perpendicular distance to a line with unit normal (a,b)
+// is ax + by − c. Solve the two normal equations for the minimum of Σd².
+export function fitRadiant(trails:Trail[]) {
+  let xx=0,xy=0,yy=0,xc=0,yc=0;
+  const lines=trails.map(({head,tail})=>{
+    const dx=head.x-tail.x,dy=head.y-tail.y;
+    const length=Math.hypot(dx,dy);
+    if(!length) throw new RangeError("A trail needs two distinct endpoints.");
+    const a=-dy/length,b=dx/length,c=a*tail.x+b*tail.y;
+    xx+=a*a;xy+=a*b;yy+=b*b;xc+=a*c;yc+=b*c;
+    return {a,b,c};
+  });
+  const det=xx*yy-xy*xy;
+  if(det<=1e-12*trails.length**2) throw new RangeError("Parallel trails cannot locate a radiant.");
+  const x=(yy*xc-xy*yc)/det,y=(xx*yc-xy*xc)/det;
+  const rms=Math.sqrt(lines.reduce((sum,{a,b,c})=>sum+(a*x+b*y-c)**2,0)/lines.length);
+  return {x,y,rms};
 }
 
 function landscape(c:Ctx,w:number,h:number,seed:number) {
@@ -159,32 +166,35 @@ export function meteorLab(root:HTMLElement):()=>void {
   root.innerHTML=`
     <figure class="meteorlab">
       <div class="meteorlab-shell">
-        <div class="meteorlab-head">
-          <span class="meteorlab-round"></span>
-          <strong id="meteorlab-prompt">Where do the trails meet?</strong>
-        </div>
-        <div class="meteorlab-sky" role="group" aria-labelledby="meteorlab-prompt" aria-describedby="meteorlab-hint">
+        <button type="button" class="meteorlab-sky" aria-label="Estimate the meteor radiant" aria-describedby="meteorlab-hint">
           <canvas aria-hidden="true"></canvas>
-          ${letters.map(l=>`<button type="button" class="meteorlab-point" data-point="${l}">${l}</button>`).join("")}
-        </div>
+        </button>
         <div class="meteorlab-tools">
-          <button type="button" class="meteorlab-trace" aria-pressed="false">${icon("map")} Trace paths</button>
+          <button type="button" class="meteorlab-fit" aria-pressed="false">Fit radiant</button>
           <button type="button" class="meteorlab-next">New sky ${icon("arrow")}</button>
         </div>
         <p class="meteorlab-status" role="status" aria-atomic="true"></p>
       </div>
       <figcaption>
-        <p id="meteorlab-hint">Tap a marker or use the arrow keys and Enter. Trace paths reveals the answer.</p>
-        <details><summary>Text clues</summary><p class="meteorlab-clue"></p></details>
-        <p class="meteorlab-note">Illustrative composite of several meteors. The stars, landscape, trail lengths and timing are simulated.</p>
+        <p id="meteorlab-hint">Trace seven simulated trails back from their bright tips. Click to place the crosshair or use arrow keys. Hold Shift for finer steps. Enter toggles the fit.</p>
+        <details class="meteorlab-model">
+          <summary>Trail coordinates and method</summary>
+          <p>The radiant is the apparent origin of nearly parallel meteor paths. Each simulated line has a small random sideways shift, so the lines need not meet at one point.</p>
+          <p>Both axes run from 0 to 1, right and down from the top left. The fit minimizes the sum of squared perpendicular distances to the extended lines in this unit square, independent of screen size.</p>
+          <p>The RMS residual is the square root of the mean squared distance. Your offset measures the distance from the crosshair to the fit. Neither quantity gives an angular uncertainty. A real image needs a calibrated sky projection.</p>
+          <table>
+            <caption>Simulated endpoints in normalized coordinates</caption>
+            <thead><tr><th scope="col">Trail</th><th scope="col">Tail x</th><th scope="col">Tail y</th><th scope="col">Tip x</th><th scope="col">Tip y</th></tr></thead>
+            <tbody class="meteorlab-data"></tbody>
+          </table>
+        </details>
       </figcaption>
     </figure>`;
   const find=(s:string)=>root.querySelector<HTMLElement>(".meteorlab-"+s)!;
   const canvas=root.querySelector("canvas")!;
-  const points=Array.from(root.querySelectorAll<HTMLButtonElement>(".meteorlab-point"));
-  const status=find("status"), trace=find("trace"), next=find("next");
-  let round=0,answer=-1,traced=false,found=false,seed=0;
-  let markers:XY[]=[],trails:Trail[]=[];
+  const sky=find("sky"),status=find("status"),fit=find("fit"),next=find("next");
+  let seed=23971,traced=false,estimate:XY;
+  let trails:Trail[],radiant:ReturnType<typeof fitRadiant>;
   const plot=document.createElement("canvas");
   let plotted=0;
   function paint() {
@@ -193,7 +203,7 @@ export function meteorLab(root:HTMLElement):()=>void {
     const scale=Math.min(devicePixelRatio,2.5);
     const width=Math.round(w*scale),height=Math.round(h*scale);
     const px=(p:XY)=>({x:p.x*w,y:p.y*h});
-    if (plotted!==round || width!==canvas.width || height!==canvas.height) {
+    if (plotted!==seed || width!==canvas.width || height!==canvas.height) {
       plot.width=canvas.width=width;
       plot.height=canvas.height=height;
       const base=plot.getContext("2d")!;
@@ -201,95 +211,88 @@ export function meteorLab(root:HTMLElement):()=>void {
       landscape(base,w,h,seed);
       trails.forEach(({head,tail},i)=>meteor(base,px(head),px(tail),
         ["#92e9ff","#ffc183","#b5caff"][i%3],Math.min(1.32,.77+w*.00064)));
-      plotted=round;
+      plotted=seed;
     }
     const c=canvas.getContext("2d")!;
     c.drawImage(plot,0,0);
-    if(!traced) return;
-    const origin=px(markers[answer]);
     c.save();
     c.scale(width/w,height/h);
-    c.setLineDash([4,4]);
-    c.lineWidth=1.4;
-    c.strokeStyle="#ffe39ee8";
-    for(const {head,tail} of trails) {
-      const a=px(head),b=px(tail);
-      c.beginPath(); c.moveTo(origin.x,origin.y);
-      c.lineTo(a.x*.26+b.x*.74,a.y*.26+b.y*.74); c.stroke();
+    if(traced) {
+      c.setLineDash([4,4]);
+      c.lineWidth=1.2;
+      c.strokeStyle="#dfebffd9";
+      for(const {head,tail} of trails) {
+        // Continue the actual measured line just past the fit. Drawing
+        // directly to the fitted centre would hide the scatter.
+        const dx=head.x-tail.x,dy=head.y-tail.y;
+        const length=Math.hypot(dx,dy);
+        const back=((tail.x-radiant.x)*dx+(tail.y-radiant.y)*dy)/length+.04;
+        c.beginPath();
+        c.moveTo((tail.x+.24*dx)*w,(tail.y+.24*dy)*h);
+        c.lineTo((tail.x-back*dx/length)*w,(tail.y-back*dy/length)*h);
+        c.stroke();
+      }
+      c.setLineDash([]);
+      const r=px(radiant);
+      c.beginPath();c.arc(r.x,r.y,8,0,tau);
+      c.lineWidth=4;c.strokeStyle="#060b19";c.stroke();
+      c.lineWidth=2;c.strokeStyle="#9fcaff";c.stroke();
     }
+    const p=px(estimate);
+    c.beginPath();
+    c.moveTo(p.x-12,p.y);c.lineTo(p.x+12,p.y);
+    c.moveTo(p.x,p.y-12);c.lineTo(p.x,p.y+12);
+    c.lineWidth=4;c.strokeStyle="#060b19";c.stroke();
+    c.lineWidth=1.8;c.strokeStyle="#fff";c.stroke();
     c.restore();
   }
 
-  function showPaths(on:boolean) {
-    traced=on;
-    trace.setAttribute("aria-pressed",String(on));
-    points[answer].classList.toggle("meteorlab-answer",found || on);
+  function update() {
+    const coords=(p:XY)=>"("+p.x.toFixed(3)+", "+p.y.toFixed(3)+")";
+    const offset=Math.hypot(estimate.x-radiant.x,estimate.y-radiant.y);
+    status.textContent="Estimate "+coords(estimate)+(traced?
+      " · Fitted radiant "+coords(radiant)+" · RMS residual "+radiant.rms.toFixed(4)+" · Your offset "+offset.toFixed(4):"");
+    fit.setAttribute("aria-pressed",String(traced));
     paint();
   }
-  function explain() {
-    status.textContent=(found?"You found it. ":"")+"The radiant is "+letters[answer]+
-      ". The grains travel on nearly parallel paths. Perspective makes them appear to spread out from one point.";
-  }
-  function choose(i:number) {
-    if (found) return;
-    if(i===answer) {
-      found=true;
-      points.forEach(b=>b.setAttribute("aria-disabled","true"));
-      showPaths(true);
-      explain();
-    } else {
-      const d=markers[i].y>markers[answer].y?"higher":"lower";
-      const side=markers[i].x>markers[answer].x?"left":"right";
-      status.textContent=letters[i]+" misses the intersection. Try "+d+" and to the "+side+".";
-      points[i].classList.add("meteorlab-miss");
-    }
-  }
   function newSky() {
-    seed=Math.floor(Math.random()*4294967296);
-    const rand=sequence(seed);
-    const previous=answer;
-    answer=previous<0 ? Math.floor(rand()*3) : (previous+1+Math.floor(rand()*2))%3;
-    round++;found=false;
-    const rows=[0,1,2];
-    const rowNames=["upper","middle","lower"];
-    markers=points.map((point,i)=>{
-      const row=rows.splice(Math.floor(rand()*rows.length),1)[0];
-      const x=.195+.305*i+(rand()-.5)*.052,y=.188+.178*row+(rand()-.5)*.05;
-      point.style.left=x*100+"%";
-      point.style.top=y*100+"%";
-      point.classList.remove("meteorlab-answer","meteorlab-miss");
-      point.removeAttribute("aria-disabled");
-      point.setAttribute("aria-label",letters[i]+", "+rowNames[row]+" row, "+["left","centre","right"][i]);
-      return {x,y};
-    });
-    const origin=markers[answer];
-    trails=shower(origin,markers,rand);
-    const row=markers.filter(p=>p.y<origin.y).length;
-    find("clue").textContent=points.map(p=>p.getAttribute("aria-label")+".").join(" ")+
-      " Tracing the streaks back leads "+["above both other markers","between the upper and lower rows","below both other markers"][row]+".";
-    find("round").textContent="Sky "+String(round).padStart(2,"0");
-    status.textContent="Follow the "+trails.length+" streaks back from their bright tips along their fading tails. Choose A, B or C.";
-    showPaths(false);
+    seed+=23971;
+    trails=shower(sequence(seed));
+    radiant=fitRadiant(trails);
+    traced=false;
+    estimate={x:.5,y:.35};
+    find("data").innerHTML=trails.map(({tail,head},i)=>
+      `<tr><th scope="row">${i+1}</th>${[tail.x,tail.y,head.x,head.y].map(n=>`<td>${n.toFixed(4)}</td>`).join("")}</tr>`
+    ).join("");
+    update();
   }
-  points.forEach((point,i)=>{
-    point.onclick=()=>choose(i);
-    point.onkeydown=e=>{
-      if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
-      e.preventDefault();
-      const order=[...points];
-      if(e.key==="ArrowUp" || e.key==="ArrowDown")order.sort((a,b)=>a.offsetTop-b.offsetTop);
-      const step=e.key==="ArrowUp" || e.key==="ArrowLeft"?-1:1;
-      order[(order.indexOf(point)+step+3)%3].focus();
-    };
-  });
-  trace.onclick=()=>{
-    showPaths(!traced);
-    if(traced || found) explain();
-    else status.textContent="Follow each fading tail in a straight line until the paths cross. Choose that point.";
+  function move(x:number,y:number) {
+    const clamp=(v:number)=>Math.max(0,Math.min(1,Math.round(v*1000)/1000));
+    estimate={x:clamp(x),y:clamp(y)};
+    update();
+  }
+  function toggleFit() {
+    traced=!traced;
+    update();
+  }
+  sky.onclick=e=>{
+    if(e.detail===0) return toggleFit();
+    const rect=sky.getBoundingClientRect();
+    move((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
   };
+  sky.onkeydown=e=>{
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    const step=e.shiftKey?.001:.01;
+    const dx=e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0;
+    const dy=e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0;
+    if(!dx&&!dy) return;
+    e.preventDefault();
+    move(estimate.x+dx,estimate.y+dy);
+  };
+  fit.onclick=toggleFit;
   next.onclick=e=>{
     newSky();
-    if(e.detail===0) points[0].focus();
+    if(e.detail===0) sky.focus();
   };
   const observer=new ResizeObserver(paint);
   newSky();

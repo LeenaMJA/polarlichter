@@ -3,7 +3,6 @@ import { setupArrivals } from "./arrivals";
 import { events, setupEvents } from "./events";
 import { setupAtlas } from "./atlas";
 import { StormSound } from "./sound";
-import { banner } from "./plates";
 import data from "./hourly.json";
 import { icon } from "./icons";
 import { type Clock, dot, graph, mark, tally, sum } from "./charts";
@@ -247,7 +246,4 @@ const atlas = setupAtlas(events, () => dates[hour], show);
 setupEvents(show, () => {
   mute();
   if (timer !== undefined) playback(false);
-}, key => {
-  atlas(key);
-  if (document.getElementById("learning")!.hidden) banner();
-}, learn);
+}, atlas, learn);

@@ -14,38 +14,48 @@
 .auroralab-guide .auroralab-pink {transform:translateY(0)}
 .auroralab-guide .auroralab-pink:before {top:0;transform-origin:right;transform:skewY(-7deg)}
 .auroralab-guide .auroralab-pink:after {top:-3px}
-.auroralab-options,.auroralab-switch {display:flex;align-items:center;gap:clamp(12px,3cqw,38px)}
-.auroralab-options {justify-content:space-between;border-bottom:1px solid var(--thin);padding:6px 0}
-.auroralab-options button {font:500 15px/1.3 "DM Sans",sans-serif;min-height:42px;gap:8px}
-.auroralab-switch button[aria-pressed=true] {color:var(--rust);font-weight:650;box-shadow:inset 0 -2px currentColor}
-.auroralab-switch button:before {content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(145deg,#b03334 0 34%,#1a8969 34% 65%,#d45f94 65%)}
-.auroralab-switch [data-aurora=red]:before {background:#b43935}
-.auroralab-switch [data-aurora=green]:before {background:#15845b}
-.auroralab-switch [data-aurora=pink]:before {background:#cb589a}
-.red-light .auroralab-switch button:before {background:currentColor}
-.auroralab-labels svg {width:18px;height:18px}
-.auroralab-labels[aria-pressed=true] {color:var(--rust)}
-.auroralab-labels[aria-pressed=false] {color:var(--soft)}
-.auroralab-readout {display:grid;grid-template-columns:minmax(215px,30%) 1fr;gap:18px;padding:20px 0 10px}
-.auroralab-title {display:block;font:500 27px/1.18 var(--serif);letter-spacing:-.025em}
-.auroralab-height {font:13px var(--mono);color:var(--rust)}
-.auroralab-figure .auroralab-story {font-size:16px;max-width:60ch;line-height:1.55;margin:0}
+.auroralab-options,.auroralab-switch {display:flex;align-items:center;gap:clamp(14px,3cqw,34px)}
+.auroralab-options {justify-content:space-between;border-bottom:1px solid var(--thin)}
+.auroralab-options button {font:500 14px/1.3 "DM Sans",sans-serif;min-height:44px;gap:7px;color:var(--soft)}
+.auroralab-options button:hover:not(:disabled),.auroralab-options button[aria-pressed=true] {color:var(--ink)}
+.auroralab-switch [aria-pressed=true] {box-shadow:inset 0 -1px currentColor}
+.auroralab-labels svg {width:17px;height:17px}
+.auroralab-readout {display:grid;grid-template-columns:minmax(185px,24%) 1fr;gap:20px;padding:20px 0 10px}
+.auroralab-title {display:block;font:500 19px/1.3 "DM Sans",sans-serif;letter-spacing:-.02em}
+.auroralab-height {font:13px var(--mono);color:var(--soft)}
+.auroralab-figure .auroralab-story {font-size:15px;max-width:72ch;line-height:1.55;margin:0}
 .auroralab-figure figcaption {font-size:13px;color:var(--soft);line-height:1.55}
+.auroralab-model {margin-top:12px;container-type:inline-size;font-size:14px;line-height:1.55}
+.auroralab-model summary {font-weight:550;cursor:pointer;padding:9px 0;color:var(--ink)}
+.auroralab-model summary::marker {color:var(--soft)}
+.auroralab-model .auroralab-calculation {display:grid;grid-template-columns:1fr 1fr;gap:5%;max-width:960px;padding:14px 0}
+.auroralab-model p {margin:0;max-width:68ch}
+.auroralab-model .auroralab-equation {font:16px var(--mono);margin:13px 0}
+.auroralab-model label,.auroralab-model dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.auroralab-model label {font-weight:550;flex-wrap:wrap}
+.auroralab-rate-value,.auroralab-model dd {font:13px var(--mono);margin:0}
+.auroralab-model input.auroralab-rate {width:100%;display:block;margin:6px 0;accent-color:var(--ink);height:32px}
+#auroralab-scale {font-size:12px;color:var(--soft)}
+.auroralab-model dl {margin:13px 0 0}
+.auroralab-model dl>div {position:relative;margin-top:8px;padding-bottom:5px;border-bottom:2px solid var(--thin)}
+.auroralab-model dd::before {content:"";position:absolute;left:0;bottom:-2px;width:var(--yield);height:2px;background:var(--soft)}
+.auroralab-model .auroralab-assumptions {max-width:92ch;font-size:13px;color:var(--soft)}
 @container(max-width:730px) {
  .auroralab-guide b {font-size:13px}
  .auroralab-guide span {font-size:11px}
  .auroralab-guide div:before {left:114px;width:calc(36cqw - 114px)}
  .auroralab-readout {display:block;padding-top:14px}
  .auroralab-title,.auroralab-height {display:inline-block;margin-right:14px}
- .auroralab-figure .auroralab-story {margin-top:6px;font-size:15px}
+ .auroralab-figure .auroralab-story {margin-top:6px}
+ .auroralab-model .auroralab-calculation {grid-template-columns:minmax(0,1fr);gap:18px}
 }
 @container(max-width:540px) {
- .auroralab-options {flex-wrap:wrap;gap:0}
- .auroralab-switch {width:100%;justify-content:space-between;gap:6px}
+ .auroralab-options,.auroralab-switch {gap:12px}
  .auroralab-options button {font-size:13px;gap:4px}
- .auroralab-switch button:before {width:8px;height:8px}
- .auroralab-labels {margin-left:auto}
  .auroralab-guide {background:linear-gradient(90deg,#000b1dab,transparent 55%)}
  .auroralab-guide b {font-size:12px}
  .auroralab-guide div:before {left:101px;width:calc(36cqw - 101px)}
+}
+@container(max-width:320px) {
+ .auroralab-labels svg {display:none}
 }

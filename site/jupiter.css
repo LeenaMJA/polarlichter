@@ -6,7 +6,7 @@
 .jove button {min-height:38px;font-size:14px}
 .jove [aria-pressed=true],#joveDemo {color:var(--rust)}
 .jove-tools button[aria-pressed=true] {text-decoration:underline;text-underline-offset:5px}
-#joveField {background:#08132a;width:100%;height:225px;cursor:crosshair;outline:1px solid #947d56;outline-offset:-6px}
+#joveField {background:#08132a;width:100%;height:225px;cursor:crosshair;}
 .red-light #joveField {filter:url(#redFilter)}
 .jove-scroll {gap:12px;padding:6px 0;border-bottom:1px solid var(--rule)}
 .jove-scroll button {font:14px var(--mono);min-width:38px}
