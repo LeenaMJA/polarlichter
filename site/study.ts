@@ -39,7 +39,7 @@ export function quizzes(root:HTMLElement,key:string) {
       <section class="quiz-start">
         <div><h2>Problem sets</h2>
           <p>Four problems per topic, with worked solutions.</p></div>
-        <a class="lesson-action" href="#quizzes/mixed">Mixed set · 10 questions ${icon("arrow")}</a>
+        <a class="lesson-action" href="#quizzes/mixed">Mixed set · ${topics.length*2} questions ${icon("arrow")}</a>
       </section>
       <div class="quiz-index">${topics.map(t=>{
         const n=ofTopic(t.key).filter(q=>solved.has(q.id)).length;

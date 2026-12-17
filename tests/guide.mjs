@@ -35,7 +35,7 @@ async function widths(page, name) {
     const overflow = await page.evaluate(() => {
       const panels = document.querySelectorAll(
         ".mast,.lesson-tail,#lesson,.world-grid,.world-info,.world-chart,.moonlab-figure," +
-        ".starlab-shell,.meteorlab-shell,.auroralab-figure,.quiz-index,.study,.quiz-result"
+        ".starlab-shell,.meteorlab-shell,.auroralab-figure,.bh-layout,.bh-toolbar,.relab-shell,.evo-layout,.quiz-index,.study,.quiz-result"
       );
       return [document.documentElement, ...panels].filter(el => el.scrollWidth > el.clientWidth + 1)
         .map(el => el.className || el.id || el.tagName);
@@ -63,7 +63,7 @@ async function planets(page) {
   assert.equal(new URL(page.url()).hash, "");
   assert.equal(await el(".pages [aria-current=page]").getAttribute("href"), "#learn");
   assert.equal(await el("#planetName").textContent(), "Saturn");
-  assert.equal(await el("#chapters a").count(), 5);
+  assert.equal(await el("#chapters a").count(), 8);
   assert.ok(await el("#history").isHidden());
   await el('.pages a[href="#learn"]').press("Enter");
   await el("#learnTitle:focus").waitFor();
@@ -197,6 +197,10 @@ async function starlight(page) {
   assert.equal(await page.locator("#atlasLesson").getAttribute("href"),"#learn/stars");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.locator('.pages [href="#learn"]').click();
+  // The persistent topic picker is available even before hashchange has
+  // mounted the guide and moved focus back from the atlas.
+  await page.locator("#planetName").waitFor();
+  await page.locator("#learnTitle:focus").waitFor();
 }
 
 async function meteors(page) {
@@ -242,6 +246,124 @@ async function auroras(page) {
   assert.equal(await rate.getAttribute("aria-valuetext"),"1 per second");
   assert.deepEqual(await yields(),["0.9%","58.8%"]);
   await widths(page,"Oxygen emission model");
+}
+
+async function blackHoles(page) {
+  await chapter(page,"black-holes");
+  const el=name=>page.locator(".bh-"+name);
+  const range=el("range");
+  assert.equal(await el("value").textContent(),"80°");
+  // Check for emitted light on the far side above the hole. A straight
+  // projection at 80 degrees cannot reach the top quarter of the image.
+  const upperArc=()=>page.evaluate(()=>{
+    const c=document.querySelector(".bh-scene");
+    const pixels=c.getContext("2d").getImageData(c.width*.4,c.height*.13,c.width*.2,c.height*.12).data;
+    let bright=0;
+    for(let i=0;i<pixels.length;i+=4)if(pixels[i]>90)bright++;
+    return bright/pixels.length;
+  });
+  await page.waitForFunction(()=>document.querySelector(".bh-scene").width!==300);
+  assert.ok(await upperArc()>.1);
+  const probe=el("probe");
+  const box=await probe.boundingBox();
+  const sample=async(x,y)=>probe.click({position:{x:box.width*x,y:box.height*y}});
+  await probe.press("Enter");
+  assert.match(await el("caption").textContent(),/Direct image.*r ≈.*νobs/);
+  const reading=await el("caption").textContent();
+  await probe.press("ArrowRight");
+  assert.notEqual(await el("caption").textContent(),reading);
+  await sample(.5,.5);
+  assert.match(await el("caption").textContent(),/Captured ray/);
+  await sample(.5,.80);
+  assert.match(await el("caption").textContent(),/Second crossing/);
+  await sample(.33,.60);
+  assert.match(await el("caption").textContent(),/νemit ≈ 1\./);
+  await sample(.67,.56);
+  assert.match(await el("caption").textContent(),/νemit ≈ 0\./);
+  await probe.press("Escape");
+  assert.ok(await el("point").isHidden());
+  await el("bending input").press("Space");
+  await page.waitForFunction(()=>{
+    const c=document.querySelector(".bh-scene");
+    return c.getContext("2d").getImageData(c.width*.5,c.height*.2,1,1).data[0]<50;
+  });
+  assert.ok(await upperArc()<.01);
+  await range.press("Home");
+  assert.equal(await el("value").textContent(),"0°");
+  await el("reset").press("Enter");
+  assert.ok(await el("bending input").isChecked());
+  await el("play").press("Space");
+  assert.equal(await el("play").getAttribute("aria-label"),"Pause disk animation");
+  await el("rays").press("Enter");
+  assert.match(await el("result").textContent(),/Deflection 125.0°/);
+  await el("reset").press("Enter");
+  assert.equal(await el("result").textContent(),"Critical orbit");
+  await range.press("ArrowLeft");
+  assert.equal(await el("result").textContent(),"Captured");
+  await range.press("ArrowRight");
+  await range.press("ArrowRight");
+  assert.match(await el("result").textContent(),/519.8°/);
+  await el("method summary").press("Enter");
+  await widths(page,"Photon paths");
+  await el("play").press("Enter");
+  assert.equal(await el("play").getAttribute("aria-label"),"Pause photon path");
+}
+
+async function relativity(page) {
+  await chapter(page,"relativity");
+  const el=name=>page.locator(".relab-"+name);
+  assert.equal(await el("gamma").textContent(),"1.667");
+  assert.equal(await el("labtime").textContent(),"1.667 s");
+  assert.equal(await el("travel").textContent(),"1.333 ls");
+  await el("phase").press("End");
+  assert.equal(await el("time").textContent(),"1.667 s");
+  await page.locator("[data-frame=clock]").press("Enter");
+  assert.equal(await el("time").textContent(),"1.000 s");
+  assert.equal(await el("phase").inputValue(),"1000");
+  await page.locator("[data-frame=lab]").press("Space");
+  await el("front").press("Enter");
+  assert.equal(await el("front").getAttribute("aria-pressed"),"false");
+  await el("speed").press("End");
+  assert.equal(await el("gamma").textContent(),"7.089");
+  await el("speed").press("Home");
+  assert.equal(await el("gamma").textContent(),"1.000");
+  assert.equal(await el("travel").textContent(),"0.000 ls");
+  await el("phase").press("Home");
+  await el("play").press("Enter");
+  await page.waitForFunction(()=>document.querySelector(".relab-phase").valueAsNumber>0);
+  await el("phase").press("ArrowLeft");
+  assert.equal(await el("play").getAttribute("aria-label"),"Play light clock");
+  await el("method summary").press("Space");
+  await widths(page,"Light clock with notes");
+}
+
+async function evolution(page) {
+  await chapter(page,"evolution");
+  const el=name=>page.locator(".evo-"+name);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await el("name").textContent(),"Main sequence");
+  assert.equal(await el("temp").textContent(),"5,772 K");
+  assert.equal(await el("radius").textContent(),"1 R☉");
+  await el("range").press("ArrowRight");
+  assert.equal(await el("name").textContent(),"Red giant");
+  assert.equal(await el("radius").textContent(),"258 R☉");
+  await el("range").press("End");
+  assert.equal(await el("name").textContent(),"White dwarf");
+  assert.equal(await el("radius").textContent(),"0.0133 R☉");
+  await el('mass [data-mass="15"]').press("Enter");
+  assert.equal(await el("name").textContent(),"Main sequence");
+  await el("range").press("End");
+  assert.equal(await el("name").textContent(),"Core collapse");
+  assert.ok(await el("readings").isHidden());
+  await el("method summary").press("Space");
+  await widths(page,"Massive star endpoint");
+  await el("play").press("Enter");
+  assert.equal(await el("name").textContent(),"Main sequence");
+  assert.ok(await el("readings").isVisible());
+  await page.waitForFunction(()=>document.querySelector(".evo-range").valueAsNumber>0);
+  await el("play").press("Enter");
+  assert.equal(await el("play").getAttribute("aria-label"),"Play stellar evolution");
+  await page.emulateMedia({reducedMotion:"no-preference"});
 }
 
 async function events(page) {
@@ -302,7 +424,7 @@ async function quiz(page) {
   assert.equal(await page.locator(".quiz-dots .done").count(),0);
   await page.locator(".quiz-index").waitFor();
   await widths(page, "Quiz list");
-  assert.equal(await page.locator(".quiz-index article").count(), 5);
+  assert.equal(await page.locator(".quiz-index article").count(), 8);
   await page.locator('.go-quiz[href="#quizzes/moon"]').press("Enter");
   const missed = await page.locator("#studyPrompt").textContent();
   await widths(page, "Question");
@@ -326,12 +448,12 @@ async function quiz(page) {
   await page.locator('[href="#quizzes/mixed"]').press("Enter");
   const prompts = new Set(), topics = new Map();
   let score = 0;
-  for (let i=0;i<10;i++) {
+  for (let i=0;i<16;i++) {
     prompts.add(await page.locator("#studyPrompt").textContent());
     const label = await page.locator(".study-main .overline").textContent();
     const name = label.split("/")[0].trim();
     topics.set(name, (topics.get(name) ?? 0)+1);
-    assert.ok(label.endsWith("Question "+(i+1)+" of 10"));
+    assert.ok(label.endsWith("Question "+(i+1)+" of 16"));
     await page.locator("#showChoices").click();
     await page.locator("#answers button").first().click();
     const feedback = await page.locator("#feedback").innerText();
@@ -339,11 +461,11 @@ async function quiz(page) {
     if (feedback.startsWith("Correct.")) score++;
     await page.locator("#advance").click();
   }
-  assert.equal(prompts.size, 10);
-  assert.deepEqual([...topics.values()], [2,2,2,2,2]);
-  assert.equal(await page.locator("#quizScore").textContent(), score+" out of 10 correct");
+  assert.equal(prompts.size, 16);
+  assert.deepEqual([...topics.values()], [2,2,2,2,2,2,2,2]);
+  assert.equal(await page.locator("#quizScore").textContent(), score+" out of 16 correct");
   await page.locator("#newRound").press("Enter");
-  assert.match(await page.locator(".study-main .overline").textContent(), /Question 1 of 10/);
+  assert.match(await page.locator(".study-main .overline").textContent(), /Question 1 of 16/);
 }
 
 // Check displayed precision and keyboard-only grading on all problems.
@@ -370,9 +492,21 @@ async function calculations() {
     ["110 s", ["8.3"]],
     ["equal energy", ["1.13"]],
     ["cameras", ["118"]],
-    ["minimum number", ["28"]]
+    ["minimum number", ["28"]],
+    ["shadow diameter",["4.06"]],
+    ["hovering beacon",["5.56"]],
+    ["disk tracer",["220"]],
+    ["thin accretion disk",["269"]],
+    ["light clock",["0.745"]],
+    ["station beacons",["6"]],
+    ["opposite jets",["0.962"]],
+    ["receding galaxy",["0.385"]],
+    ["turnoff mass",["1.01"]],
+    ["shed its envelope",["25"]],
+    ["radial pulsation",["9.66"]],
+    ["collapsing core",["6"]]
   ]);
-  for(const topic of ["planets","moon","stars","meteors","auroras"]){
+  for(const topic of ["planets","moon","stars","meteors","auroras","black-holes","relativity","evolution"]){
     await page.locator('.pages [href="#quizzes"]').press("Enter");
     await page.locator('.go-quiz[href="#quizzes/'+topic+'"]').press("Enter");
     for(let i=0;i<4;i++){
@@ -384,7 +518,7 @@ async function calculations() {
       const fields=page.locator("#calculation input");
       assert.equal(await fields.count(),values.length);
       assert.ok(await page.locator("#answers").isHidden());
-      if(key.size===19){
+      if(key.size===31){
         for(const invalid of ["","1e999","   ","0x20","2,34","12 km"]){
           await fields.first().fill(invalid);
           await fields.first().press("Enter");
@@ -432,6 +566,9 @@ try {
   await starlight(page);
   await meteors(page);
   await auroras(page);
+  await blackHoles(page);
+  await relativity(page);
+  await evolution(page);
   await events(page);
   await quiz(page);
   await page.close();
@@ -439,7 +576,7 @@ try {
   await calculations();
   await blockedProgress();
   assert.deepEqual(errors, []);
-  console.log("PASS offline guide · five lessons, 5 widths, keyboard, event and atlas links, 20 numerical solutions, quiz scoring, retries, mixed rounds and progress.");
+  console.log("PASS offline guide · eight lessons, 5 widths, keyboard, event and atlas links, 32 numerical solutions, quiz scoring, retries, mixed rounds and progress.");
 } finally {
   await browser.close();
 }

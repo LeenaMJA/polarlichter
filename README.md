@@ -2,11 +2,30 @@
 
 [Open Polarlichter](dist/index.html) in a browser. The astronomy guide, sky atlas, observing calendar, problem sets, field notes and May 2024 aurora replay run from one local file. No installation, account or network connection is needed to use it.
 
-![Saturn in the orbital mechanics model, with the ring opening and projected axis ratio](guide-preview.png)
+[Black holes](dist/index.html#learn/black-holes) · [Special relativity](dist/index.html#learn/relativity) · [Stellar evolution](dist/index.html#learn/evolution)
 
-## Explore the models
+![The Schwarzschild disk at an inclination of 80 degrees with light bending enabled](black-hole-preview.png)
 
-Open **Planets** beside the wordmark to switch topics. Each model has a worked example, references and a link to an observing tool or the replay. Use Tab to move, Enter or Space on buttons and arrows on sliders. Escape closes the topic picker. The model views use schematic colours, orientations and scales. Where the model can be compared with an ephemeris, the comparison uses [Astronomy Engine](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md) running locally.
+## Three experiments in astrophysics
+
+**[Black holes](dist/index.html#learn/black-holes)**
+
+- Tilt the disk and switch **Light bending** off and on. Select the bright gas on either side to compare the frequency ratio `g = νobserved / νemitted`. A value above one means a blueshift. Select the arc below the disk to find a second crossing. Tab to the image and use the arrow keys to inspect it, Shift for small steps and Escape to clear. The probe and image use the same ray calculation. The screen marker samples a point, so a thin ring can fall between samples.
+- In **Photon paths**, choose **Set critical**. One left-arrow step on the slider sends the ray through the horizon. One right-arrow step from critical lets it escape after winding around the hole. The slider varies the impact parameter b, with smaller increments near the threshold. The marker moves along the plotted path for illustration. Its speed does not represent a coordinate or proper time.
+- The [solver](site/schwarzschild.ts) assumes a nonrotating black hole and a distant observer. Use `rɡ = GM/c²` as the length unit. For inverse radius `u = 1/r` the integrator solves `u″ = 3u² − u` with `u(0) = 0` and `u′(0) = 1/b`. The horizon is at 2, the photon sphere at 3 and the critical impact parameter at `3√3`. The exact critical solution avoids numerical drift. The [image](site/disk.ts) interpolates precomputed paths, concentrating samples near the critical curve. It tests the first three crossings of the equatorial plane and stops at the first emitting part of an opaque thin disk extending from 6 to 26. The dark region depends on the emission geometry. See [Gralla, Holz and Wald](https://arxiv.org/abs/1906.00873).
+- The orbital frequency scales as `r^(−3/2)`. The model weights a prescribed emission profile by `g⁴` before tone mapping, following [Luminet’s thin-disk calculation](https://articles.adsabs.harvard.edu/pdf/1979A%26A....75..228L). The straight-ray comparison keeps the same shading rule to isolate the visual effect of bending. Both views use illustrative colours, glow, disk textures and background points. The model omits spin, disk thickness, travel-time differences and higher-order images after the third crossing. [NASA describes the viewing geometry](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/).
+
+**[Special relativity](dist/index.html#learn/relativity)**
+
+Scrub a light pulse between mirrors separated by half a light-second. Switch from **Laboratory** to **On board** at the same reflection or return. The [clock](site/relativity.ts) takes one second per round trip in its rest frame. The lab measures `Δt = γΔτ` with `γ = 1/√(1 − v²/c²)`. A tick spans 1.667 lab seconds at 0.80c. The chart uses equal horizontal and vertical scales, refitting them to each experiment. The wavefront shows possible free propagation from the last launch or reflection. Times are coordinates from synchronized clocks within each frame. The model omits acceleration, gravitational effects and delays in seeing the mirrors. See [MIT’s light-clock derivation](https://ocw.mit.edu/courses/sts-042-einstein-oppenheimer-feynman-physics-in-the-20th-century-fall-2020/mitsts_042j_f20_lec05.pdf#page=24) and [OpenStax on Lorentz transformations](https://openstax.org/books/university-physics-volume-3/pages/5-summary).
+
+**[Stellar evolution](dist/index.html#learn/evolution)**
+
+Select one or fifteen solar masses. Play the sequence, use the stage slider or select a marked point on the Hertzsprung–Russell diagram. Temperature decreases to the right. Luminosity includes all wavelengths. Radius follows `R/R☉ = √(L/L☉) × (5772 K/T)²`. The [tracks](site/evolution.ts) join representative snapshots in logarithmic coordinates. Each step represents a stage of unequal duration. Portrait colours and sizes are schematic. The massive track ends at the last photosphere before collapse, where a temperature and luminosity for the remnant would be misleading. Rotation, composition, companions and mass loss affect the outcome. Sources include [Schröder and Smith’s solar model](https://academic.oup.com/mnras/article/386/1/155/977315), [Groh et al. on massive stars](https://www.aanda.org/articles/aa/pdf/2013/10/aa21906-13.pdf#page=6), [the IAU solar temperature](https://www.astronomy.ohio-state.edu/pogge.1/Ast2292/Docs/NominalConstants.pdf) and [NASA’s overview](https://science.nasa.gov/universe/stars/types/).
+
+## Other models
+
+Open the topic name beside Polarlichter to switch models. The [default view](guide-preview.png) opens on Saturn. Each model has a worked example, references and a link to an observing tool or the replay. Use Tab to move, Enter or Space on buttons and arrows on sliders. Escape closes the topic picker. The model views use schematic colours, orientations and scales. Where the model can be compared with an ephemeris, the comparison uses [Astronomy Engine](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md) running locally.
 
 | Topic | Experiment | Method and limits |
 | --- | --- | --- |
@@ -21,9 +40,9 @@ The Earth drawing uses [Natural Earth 1:110m land](https://www.naturalearthdata.
 
 ### Problem sets
 
-[Quizzes](dist/index.html#quizzes) draws from [20 quantitative problems](site/questions.ts). Choose a four-question topic or a mixed round with two per topic. Work in the units shown. Type a decimal or scientific notation without commas and press Enter. Each value must be within 1% of its unrounded target, including the separate standard uncertainty where requested. Empty, malformed or non-finite entries leave the question open. **Show choices** switches to three shuffled answers for that question. Both modes lock the first valid submission and explain the calculation. You can retry just the missed questions.
+[Quizzes](dist/index.html#quizzes) draws from [32 quantitative problems](site/questions.ts). Choose a four-question topic or a mixed round with two per topic for 16 questions. The original 20 problems retain their saved progress. Work in the units shown. Type a decimal or scientific notation without commas and press Enter. Each value must be within 1% of its unrounded target, including the separate standard uncertainty where requested. Empty, malformed or non-finite entries leave the question open. **Show choices** switches to three shuffled answers for that question. Both modes lock the first valid submission and explain the calculation. You can retry just the missed questions.
 
-[Progress](site/study.ts) stores only solved IDs in `polarlichter.learn.v2`. Earlier questions had different solutions. Their `polarlichter.learn.v1` records remain untouched and confer no credit toward the new set. If storage fails, progress lasts in this tab. Field notes use their own key and backup format.
+[Progress](site/study.ts) stores only solved IDs in `polarlichter.learn.v2`. The older introductory questions had different solutions. Their `polarlichter.learn.v1` records remain untouched and confer no credit toward the new set. If storage fails, progress lasts in this tab. Field notes use their own key and backup format.
 
 ## Aurora replay
 
@@ -121,6 +140,15 @@ The [2,571-star catalogue](site/stars.json) is a filtered and reformatted adapta
 
 **Limits.** The chart shows geometry, including stars that daylight hides. It omits proper motion, atmospheric refraction, buildings, cloud cover, light pollution, aurora curtains, eclipse shading and individual meteor paths. Star sizes, colours, the Milky Way band and [constellation sketches](site/patterns.ts) are illustrative. A meteor radiant marks the direction trails appear to come from. The chart cannot predict what you will see.
 
+## 60-second astrophysics demo
+
+| Time | Action |
+| --- | --- |
+| 0–15 s | Open **Black holes**. Toggle **Light bending** off and on at 80°. Select the upper arc and the lower arc. Compare the crossing numbers. |
+| 15–30 s | Choose **Photon paths** and **Set critical**. Move the slider one step left, then two steps right. Watch capture change to escape. |
+| 30–45 s | Open **Special relativity**. At 0.80c, take the pulse to the end of its tick. Switch to **On board** to compare one second with 1.667 lab seconds. |
+| 45–60 s | Open **Stellar evolution**. Press End on the stage slider. Switch to 15 solar masses and repeat. Compare a cooling white dwarf with the onset of core collapse. |
+
 ## 60-second guide demo
 
 | Time | Action |
@@ -150,16 +178,18 @@ Run these commands from the project directory. Use Python 3.11+ with its standar
 ```sh
 npm ci
 npm test
+npm run test:optics
 npm run build
 npm run test:browser
 ```
 
 - `npm test` runs the Python tests offline. The equivalent command without Node is `python3 -B -m unittest discover -s tests -v`.
+- `npm run test:optics` checks the [light paths](tests/optics.mjs) against a separate numerical integral at eight turning radii. It also checks the endpoints at every slider step, the unstable orbit and disk intersections.
 - `npm run build` checks strict TypeScript and bundles one local file, `dist/index.html`. Open it directly, or use `npm run preview` at [localhost](http://127.0.0.1:8000/). The preview binds only to loopback. Stop it with Ctrl+C.
 - `npm run test:browser` uses Playwright Core and an installed Google Chrome. Chrome is needed only for that test. It opens the built file offline, checks both clocks across all 96 hours and three province settings, and checks controls, layout, peaks, late reports and station values in desktop and mobile emulation. It checks all three cumulative categories and their symbols at each hour. Simulated dates keep tests for event filters, all eleven observing guides, calendar times and the archive stable. Other checks exercise audio controls, event and replay links, Moon altitudes in all three cities, time lapse, 23- and 25-hour nights, Light finder, red light, PNG downloads and return to the replay. The browser run also checks the late-arrival player, Jupiter’s double transit and track controls, moonless intervals and calendar downloads, search, Night high, a trail print, all five challenge rounds, notebook editing, deletion, undo, plain text export and reopening a saved sky after reload.
 - The same command runs [the restore suite](tests/restore.mjs). To run it separately after building, use `node tests/restore.mjs`. It exercises the keyboard, real JSON downloads and file selection, focus, cancellation, duplicate and conflict choices, legacy notes, draft and undo preservation, literal text, malformed files, size limits, storage errors and stale previews. Tests use synthetic notes in isolated browser contexts.
 
-- The [guide suite](tests/guide.mjs) checks all five models, keyboard navigation, five viewport widths, references between tools, lunar dates beyond the archive and the numerical readouts. It checks all 20 numerical solutions against an independent answer list, malformed input, shuffled choices, score locking, retries, mixed rounds and separate progress keys. Run it separately with `node tests/guide.mjs`.
+- The [guide suite](tests/guide.mjs) checks all eight models, keyboard navigation, five viewport widths, references between tools, lunar dates beyond the archive and the numerical readouts. It checks the lensed image, frequency probe, reference frames, stellar endpoints, all 32 numerical solutions against an independent answer list, malformed input, shuffled choices, score locking, retries, mixed rounds and separate progress keys. Run it separately with `node tests/guide.mjs`.
 
 ### Reproduce the data
 

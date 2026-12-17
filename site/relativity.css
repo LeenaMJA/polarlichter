@@ -1,0 +1,50 @@
+.relab {container:light-clock / inline-size}
+.relab-shell {display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:center;gap:clamp(28px,5cqw,75px)}
+.relab-clock,.relab-info {min-width:0}
+.relab-tools,.relab-tools>div,.relab-transport,.relab-label,.relab-table>div {display:flex;align-items:center;gap:14px;justify-content:space-between}
+.relab-tools>div {gap:clamp(16px,2cqw,26px)}
+.relab-tools button {min-height:40px;font-size:14px;font-weight:480;color:var(--soft)}
+.relab-tools button[aria-pressed=true] {color:var(--rust);text-decoration:underline;text-underline-offset:7px}
+.relab-plot {width:100%;height:clamp(292px,35cqw,418px);margin:10px 0}
+.red-light .relab-plot {filter:url(#redFilter)}
+.relab-play {width:38px;height:38px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper)}
+.relab-transport .relab-play:hover:not(:disabled) {background:var(--rust);color:var(--paper)}
+.relab input {width:100%;min-width:0;height:34px;margin:0;accent-color:var(--rust)}
+@media (forced-colors:none) {
+  .relab input {appearance:none;background:transparent}
+  .relab input::-webkit-slider-runnable-track {height:3px;background:linear-gradient(to right,var(--rust) var(--level),var(--rule) var(--level))}
+  .relab input::-webkit-slider-thumb {appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:var(--rust)}
+  .relab input::-moz-range-track {height:3px;background:var(--rule)}
+  .relab input::-moz-range-progress {height:3px;background:var(--rust)}
+  .relab input::-moz-range-thumb {width:15px;height:15px;border:0;border-radius:50%;background:var(--rust)}
+}
+.relab-time,.relab-velocity,.relab-table dd {font:14px var(--mono);white-space:nowrap}
+.relab-time {text-align:right;min-width:7ch}
+.relab-info #relab-title {font-size:clamp(28px,3.3cqw,42px);font-weight:480;letter-spacing:-.035em}
+.relab-copy {margin:14px 0 25px;font-size:16px;color:#c3ccd7;line-height:1.6;min-height:4.8em}
+.relab-label {font-size:14px;margin-bottom:3px}
+.relab-velocity,.relab-labtime {color:var(--rust)}
+.relab-table {margin:16px 0 12px}
+.relab-table>div {font-size:14px;padding:6px 0}
+.relab-table dt,.relab-units,.relab-method {color:var(--soft)}
+.relab-table dd {margin:0}
+.relab-units {font-size:13px}
+.relab-method {margin-top:22px;font-size:14px}
+.relab-method summary {padding:8px 0;font-weight:480}
+.relab-method p {max-width:82ch;line-height:1.65;margin-top:8px}
+@container light-clock (max-width:755px) {
+  .relab-shell {grid-template-columns:minmax(0,1fr);gap:21px}
+  .relab-plot {height:clamp(226px,61cqw,350px);margin:4px 0}
+  .relab-copy {min-height:0;margin:9px 0 14px;font-size:15px}
+  .relab-table {margin-top:6px}
+  .relab-table>div {padding:4px 0}
+  .relab-method {margin-top:13px}
+}
+@container light-clock (max-width:370px) {
+  .relab-tools button {font-size:13px}
+  .relab-tools>div,.relab-tools,.relab-transport {gap:11px}
+  .relab-time {font-size:13px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .relab button {transition:none}
+}

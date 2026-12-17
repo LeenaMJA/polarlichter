@@ -15,7 +15,7 @@ header .pages a:hover,#chapters a:hover,#chapters a[aria-current],#topicSwitch s
 #topicSwitch summary::-webkit-details-marker {display:none}
 #topicSwitch summary:after {content:"";display:inline-block;width:6px;height:6px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:12px}
 #topicSwitch[open] summary:after {transform:rotate(225deg)}
-#chapters {position:absolute;top:100%;left:0;z-index:10;background:var(--paper);padding:6px 20px;border:1px solid var(--rule);width:212px;box-shadow:0 14px 28px #0006}
+#chapters {position:absolute;top:100%;left:0;z-index:10;background:var(--paper);padding:6px 20px;border:1px solid var(--rule);width:212px;overflow:auto;max-height:calc(100dvh - 82px);box-shadow:0 14px 28px #0006}
 #learnTitle:focus,#quizScore:focus,#studyPrompt:focus {outline:none}
 #learning {padding:clamp(30px,5vh,65px) 0 50px}
 .topic-heading {margin-bottom:28px}
