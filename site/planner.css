@@ -1,13 +1,13 @@
 /* A night runs from an evening into the following morning. */
 .planner {--free:var(--mint);container-type:inline-size;--plan-shadow:var(--thin);--plan-light:currentColor}
-.red-light .planner {--free:var(--ink);--plan-shadow:var(--paper);--plan-light:currentColor}
 .plan-top,.plan-title,.plan-heading,#planLimits {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .plan-top {padding:12px 0;flex-wrap:wrap}
 .plan-title button {width:36px;height:40px}
+#planCity {min-height:36px;padding:5px 8px;border:1px solid var(--rule);font-size:14px;background:var(--paper);color:var(--ink)}
 #planPrev svg {transform:rotate(180deg)}
 .planner h3 {margin:5px 0 0;font-size:25px}
 #planBest {font-size:14px;color:var(--rust);min-height:38px}
-#planBest svg,#planJump svg {width:17px;height:17px}
+#planBest svg {width:17px;height:17px}
 #planBest:hover {text-decoration:underline;text-underline-offset:4px}
 .plan-columns {display:grid;grid-template-columns:1.6fr minmax(268px,1fr);gap:26px}
 .plan-week,#planDays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -43,8 +43,6 @@
 #planLimits {font:11px/1.45 var(--mono);color:var(--soft)}
 #planLimits span+span {text-align:right}
 #planChoice {margin:18px 0 11px;font-size:14px;font-weight:560}
-.planner #planJump {background:var(--ink);color:var(--paper);font-size:15px;min-height:44px;width:100%}
-.planner #planJump:hover {background:var(--rust);color:var(--paper)}
 @container (max-width:720px) {
   #planDays button {padding-inline:4px}
   #planDays .plan-moon {width:20px;height:20px}
@@ -68,6 +66,7 @@
 @container (max-width:540px) {
   .plan-title {width:100%}
   #planBest {margin:auto;font-size:13px;min-height:34px}
+  #planCity {margin:4px auto}
   #planDays button {padding-inline:5px}
 }
 @container (max-width:385px) {

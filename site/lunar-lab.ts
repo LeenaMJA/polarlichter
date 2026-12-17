@@ -105,7 +105,6 @@ const css=`
 .moonlab-figure{margin:0;container-type:inline-size;position:relative}
 .moonlab-figure canvas{width:100%;background:#0c1928}
 .moonlab-drag{position:absolute;touch-action:none;border-radius:50%}
-.red-light .moonlab-figure canvas{filter:url(#redFilter)}
 .moonlab-controls{display:flex;align-items:center;gap:15px;padding:13px 0 10px}
 .moonlab-controls .moonlab-play{width:38px;height:38px;flex:none;background:var(--ink);color:var(--paper);border-radius:50%}
 .moonlab-controls .moonlab-play:hover{background:var(--rust);color:var(--paper)}
@@ -176,7 +175,7 @@ export function phaseDates(element:HTMLElement) {
   element.dataset.first=first;
   element.innerHTML=upcoming.map(({step,time,name})=>{
     const rounded=new Date(Math.round(+time/60000)*60000);
-    return `<a href="#learn/moon/${step}" class="phase-date">
+    return `<a href="#courses/orbits/3/${step}" class="phase-date">
       ${glyph(step)}<span><b>${name}</b>
       <time datetime="${time.toISOString()}">${civilDate.format(rounded)}<br>${eastern.format(rounded)}</time></span>
     </a>`;

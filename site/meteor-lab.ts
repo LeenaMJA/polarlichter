@@ -250,6 +250,7 @@ export function meteorLab(root:HTMLElement):()=>void {
   function update() {
     const coords=(p:XY)=>"("+p.x.toFixed(3)+", "+p.y.toFixed(3)+")";
     const offset=Math.hypot(estimate.x-radiant.x,estimate.y-radiant.y);
+    status.dataset.offset=offset.toFixed(4);
     status.textContent="Estimate "+coords(estimate)+(traced?
       " · Fitted radiant "+coords(radiant)+" · RMS residual "+radiant.rms.toFixed(4)+" · Your offset "+offset.toFixed(4):"");
     fit.setAttribute("aria-pressed",String(traced));

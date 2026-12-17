@@ -79,7 +79,11 @@ export function blackHoleLab(root:HTMLElement) {
           <label for="bh-range" class="bh-label"></label>
           <output for="bh-range" class="bh-value"></output>
         </div>
-        <input class="bh-range" id="bh-range" type="range">
+        <div class="bh-tuning">
+          <button class="bh-minus" aria-label="Decrease impact parameter one step">−1</button>
+          <input class="bh-range" id="bh-range" type="range">
+          <button class="bh-plus" aria-label="Increase impact parameter one step">+1</button>
+        </div>
         <div class="bh-row bh-options">
           <label class="bh-bending"><input type="checkbox" checked> Light bending</label>
           <span class="bh-result" role="status" hidden></span>
@@ -208,6 +212,7 @@ export function blackHoleLab(root:HTMLElement) {
     el("rays").setAttribute("aria-pressed",String(rays));
     el("bending").hidden=rays;el("result").hidden=!rays;
     el("label").textContent=rays?"Impact parameter b":"Disk inclination";
+    el("minus").hidden=el("plus").hidden=!rays;
     el("reset").textContent=rays?"Set critical":"Reset";
     probe.hidden=rays;
     el("model").textContent=rays?
@@ -231,6 +236,8 @@ export function blackHoleLab(root:HTMLElement) {
     rebuild();
   };
   light.onchange=update;
+  el("minus").onclick=()=>{range.stepDown();update();};
+  el("plus").onclick=()=>{range.stepUp();update();};
   range.oninput=update;
   const observer=new ResizeObserver(()=>rebuild());
   view(false);

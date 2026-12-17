@@ -4,7 +4,7 @@ const imo = "https://www.imo.net/files/data/calendar/cal2027.pdf";
 const almanac = "https://astropixels.com/almanac/almanac21/almanac2027gmt.html";
 
 // Local observing windows. Bearings and separations are rounded from the same
-// city-centre geometry as the atlas, one hour after each session starts.
+// city-centre geometry as the planner, one hour after each session starts.
 export const newEvents: SkyEvent[] = [
   {
     key: "mars", title: "Mars at opposition", kind: "planet", art: 7,
@@ -12,7 +12,7 @@ export const newEvents: SkyEvent[] = [
     intro: "Use the nearly full Moon to find two planets and compare their colours.",
     story: "Earth passes between Mars and the Sun. From here, Mars rises around sunset and stays up almost all night. The planet gets its rusty colour from iron minerals in its soil.",
     look: "Face east around 9 pm. Bright Jupiter hugs the Moon. Look about 12° down and left from the Moon for the warmer orange point of Mars.",
-    gear: "Try this by eye. In the atlas, pick Mars and open Night path. Predict where it will be at midnight, then move the clock to check.",
+    gear: "Try this by eye. Sketch Mars against the nearest bright stars. Repeat a week later to see its apparent westward drift.",
     references: [["NAOJ · Opposition", "https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_en.cgi?lst=1&year=2027"],
       ["NASA · Mars", "https://science.nasa.gov/mars/facts/"], ["Sky Event Almanac", almanac]],
   },
@@ -32,7 +32,7 @@ export const newEvents: SkyEvent[] = [
     intro: "Find the faint outline of a whole Moon inside a bright crescent.",
     story: "About a quarter of the Moon’s visible face catches direct sunlight. You may see the rest of the disk glow softly too. That glow is earthshine, sunlight reflected by Earth onto the Moon.",
     look: "Face west as twilight fades. At about 10:30 pm, Jupiter shines roughly 5° above and to the left of the crescent. The two appear closer together the following morning, after they have set here.",
-    gear: "Sketch the pair or save a field note. Return at the same time on June 9 and check which side of Jupiter the Moon is on. How much has the crescent filled out?",
+    gear: "Sketch the pair. Return at the same time on June 9 and check which side of Jupiter the Moon is on. How much has the crescent filled out?",
     references: [["Sky Event Almanac", almanac], ["NASA · Earthshine", "https://science.nasa.gov/moon/moon-phases/"]],
   },
   {

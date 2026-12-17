@@ -1,32 +1,19 @@
 /* Navigation */
-body.show-learn .intro,body.show-learn #methods {display:none}
-header .mast {display:grid;grid-template-columns:auto 1fr auto;min-height:76px;border-bottom:1px solid var(--thin)}
-body.show-learn .mast {grid-template-columns:auto 1fr}
+header .mast {min-height:74px;border-bottom:1px solid var(--thin)}
 .identity,.brand {display:flex;align-items:center}
 .brand {font-size:20px;letter-spacing:-.055em;font-weight:600;gap:10px;text-decoration:none}
 .brand svg {color:var(--rust)}
-header .pages {gap:clamp(20px,2.6vw,40px);justify-self:center}
-.show-learn header .pages {justify-self:end}
-header .pages a,#topicSwitch summary,#chapters a {padding:11px 0;display:block;color:var(--soft);font-size:14px;text-decoration:none;font-weight:480}
-header .pages a[aria-current],#topicSwitch summary {color:var(--ink)}
-header .pages a:hover,#chapters a:hover,#chapters a[aria-current],#topicSwitch summary:hover {color:var(--rust)}
-#topicSwitch {position:relative;margin-left:22px;padding-left:22px}
-#topicSwitch:before {content:"";position:absolute;top:calc(50% - 9px);left:0;height:18px;width:1px;background:var(--rule)}
-#topicSwitch summary::-webkit-details-marker {display:none}
-#topicSwitch summary:after {content:"";display:inline-block;width:6px;height:6px;border:solid var(--soft);border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:12px}
-#topicSwitch[open] summary:after {transform:rotate(225deg)}
-#chapters {position:absolute;top:100%;left:0;z-index:10;background:var(--paper);padding:6px 20px;border:1px solid var(--rule);width:212px;overflow:auto;max-height:calc(100dvh - 82px);box-shadow:0 14px 28px #0006}
+header .pages {gap:clamp(18px,3vw,40px)}
+header .pages a {padding:12px 0;color:var(--soft);font-size:15px;text-decoration:none;font-weight:480}
+header .pages a[aria-current] {color:var(--ink)}
+header .pages a:hover {color:var(--rust)}
 #learnTitle:focus,#quizScore:focus,#studyPrompt:focus {outline:none}
 #learning {padding:clamp(30px,5vh,65px) 0 50px}
-.topic-heading {margin-bottom:28px}
-#lesson .topic-heading,.quiz-start h2,.quiz-result>h2 {font-size:clamp(28px,3vw,39px);font-weight:460}
+.quiz-start h2,.quiz-result>h2 {font-size:clamp(28px,3vw,39px);font-weight:460}
 #lesson a {text-underline-offset:4px}
-#lesson a:hover,.lesson-tail summary:hover,.planet-parameters summary:hover {color:var(--rust)}
-.event-learn,.atlas-lesson,.lesson-action,.go-quiz,.results-actions a,.study-left a {display:inline-flex;align-items:center;gap:8px;color:var(--rust);font-size:14px;text-decoration:none}
-#lesson a svg,.lesson-action svg,.event-learn svg {width:16px;height:16px;flex:none}
-#event .event-learn {margin:10px 0 0}
-.atlas-lesson {border-top:1px solid var(--thin);padding-top:12px;margin-top:10px}
-.atlas-lesson i:last-child {margin-left:auto}
+#lesson a:hover,.planet-parameters summary:hover {color:var(--rust)}
+.lesson-action,.go-quiz,.results-actions a,.study-left a {display:inline-flex;align-items:center;gap:8px;color:var(--rust);font-size:14px;text-decoration:none}
+#lesson a svg,.lesson-action svg {width:16px;height:16px;flex:none}
 
 /* One model in view */
 .world-grid {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);gap:clamp(30px,6vw,95px);align-items:center}
@@ -73,16 +60,11 @@ header .pages a:hover,#chapters a:hover,#chapters a[aria-current],#topicSwitch s
 #useDate {min-height:32px;font-weight:480}
 #useDate:hover {text-decoration:underline}
 #worldHint {color:var(--soft);font-size:13px}
-.lesson-tail {display:flex;align-items:start;flex-wrap:wrap;gap:6px 32px;margin-top:clamp(26px,5vh,66px);padding:14px 0;border-top:1px solid var(--thin);font-size:14px}
-.lesson-tail>a {padding:9px 0;text-decoration:none}
-.lesson-tail>a:last-child {margin-left:auto;color:var(--soft)}
 .theory[open] {flex-basis:100%}
 .derivation {max-width:72ch;padding:10px 0 18px}
 .derivation h3 {font-size:18px;line-height:1.5;letter-spacing:-.015em}
 .derivation p {line-height:1.7;margin:13px 0;color:#c3ccd7}
 .references {display:flex;gap:8px 22px;flex-wrap:wrap;color:var(--rust)}
-#nextNight {font-size:13px;color:var(--soft);white-space:normal;text-align:left;min-height:36px;font-weight:400}
-#nextNight:hover {color:var(--rust)}
 
 /* Problem sets */
 #learning:has(.quiz-index,.study,.quiz-result) {max-width:760px}
@@ -141,7 +123,6 @@ header .pages a:hover,#chapters a:hover,#chapters a[aria-current],#topicSwitch s
 @media(max-width:1050px){
   header .mast {min-height:66px}
   header .pages {gap:20px}
-  body:not(.show-learn) #topicSwitch {display:none}
   .world-grid {gap:28px}
   #planetPick button {font-size:11px}
 }
@@ -151,16 +132,8 @@ header .pages a:hover,#chapters a:hover,#chapters a[aria-current],#topicSwitch s
   .world-info {margin:38px auto 0;max-width:600px}
   #planetPick button {font-size:12px}
   #planetFact {margin:12px 0 22px}
-  .lesson-tail {gap:4px 22px}
-  .lesson-tail>a:last-child {margin-left:0}
 }
 @media(max-width:780px){
-  header .mast,body.show-learn .mast {grid-template-columns:1fr auto;gap:0;padding-top:9px}
-  .show-learn .identity {grid-column:1/-1;justify-content:space-between}
-  .identity #topicSwitch:before {display:none}
-  #topicSwitch {margin:0;padding-left:0}
-  #chapters {left:auto;right:0}
-  header .pages,.show-learn header .pages {grid-row:2;grid-column:1/-1;justify-self:stretch;justify-content:space-between;gap:8px}
   header .pages a {padding:12px 0}
   #learning {padding:22px 0 36px}
   .quiz-start {align-items:start;flex-direction:column;gap:14px;margin:8px 0 13px}
@@ -171,12 +144,10 @@ header .pages a:hover,#chapters a:hover,#chapters a[aria-current],#topicSwitch s
   #planetPick canvas {width:42px}
   #planetName {font-size:36px}
   .world-info {margin-top:23px}
-  .lesson-tail,.quiz-index article {gap:0 16px}
-  .lesson-tail>a:last-child {flex-basis:100%}
+  .quiz-index article {gap:0 16px}
   .study-left {float:none;margin-bottom:16px}
   .quiz-dots i {display:none}
   .go-quiz {width:auto}
-  .topic-heading {margin-bottom:18px}
   .planet-parameters {margin-top:12px}
 }
 @media(max-width:390px){

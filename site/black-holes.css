@@ -12,7 +12,7 @@
 .bh-scene:not(.bh-plane) {mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,black 71%,transparent 100%)}
 .bh-caption {font:12px/1.6 var(--mono);color:var(--soft);white-space:pre-wrap}
 .bh-settings {min-width:0}
-.bh-settings h2 {font-size:clamp(40px,4.25vw,61px);font-weight:440;letter-spacing:-.05em}
+.bh-settings h2 {font-size:clamp(26px,2.4vw,34px);font-weight:440;letter-spacing:-.05em}
 .bh-text {font-size:16px;color:#c3ccd7;line-height:1.65;margin:18px 0 30px;min-height:5em}
 .bh-row,.bh-method {font-size:14px}
 .bh-value,.bh-result {font:14px var(--mono)}
@@ -42,6 +42,9 @@
 }
 @media(max-width:390px){
   .bh-toolbar>div {gap:16px}
-  .bh-settings h2 {font-size:36px}
+  .bh-settings h2 {font-size:26px}
   .bh-result,.bh-value {font-size:12px}
 }
+.bh-tuning {display:flex;align-items:center;gap:10px}
+.bh-tuning input {min-width:0}
+.bh-tuning button {color:var(--rust);min-width:36px;min-height:44px}

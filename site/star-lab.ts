@@ -1,8 +1,7 @@
-import { icon } from "./icons";
 import { stars } from "./sky";
 import rows from "./stars.json";
 
-// The atlas supplies the same names, IDs and colour palette. Read B−V from
+// The catalogue supplies the same names, IDs and colour palette. Read B−V from
 // the original row so a missing colour never becomes a measured value.
 const standardDistance = 10 * 3.26156; // 10 parsecs, in light-years
 const sample = stars.flatMap(({id,name,mag,distance,color},i) => {
@@ -72,7 +71,6 @@ export function starLab(root:HTMLElement):()=>void {
           <p role="status" aria-atomic="true" class="sr"></p>
           <div class="starlab-links">
             <button type="button" class="starlab-swap">Swap stars</button>
-            <a class="starlab-atlas">Find in star atlas ${icon("arrow")}</a>
           </div>
         </div>
       </div>
@@ -81,7 +79,7 @@ export function starLab(root:HTMLElement):()=>void {
         <p>Select a point or a catalogue name. A circle marks the target and a diamond marks the reference. Lower magnitudes are brighter. The horizontal axis is the difference between blue and visual magnitudes, B−V. Smaller values generally indicate hotter surfaces.</p>
         <p>At a common distance of 10 parsecs, the main sequence slopes down toward cooler stars. Red giants lie above it because their large emitting areas can more than offset their lower surface temperatures.</p>
         <p>For distance <var>d</var> in parsecs, the estimated absolute magnitude is <var>M</var> = <var>m</var> − 5 log₁₀(<var>d</var>/10). Subtract the reference magnitude from the target magnitude. The flux ratio is 10<sup>−0.4 Δm</sup> and the luminosity ratio is 10<sup>−0.4 ΔM</sup>. Both describe the visual band alone. Ratios use the unrounded magnitude differences.</p>
-        <p>The HYG catalogue subset ends at apparent magnitude 5.4 and favours nearby or luminous stars. ${stars.length-sample.length} entries lack a usable distance or colour. The model uses approximate distances and ignores interstellar extinction, which can make remote stars appear fainter and redder. Plot colours are illustrative.</p>
+        <p>This filtered adaptation of <a href="https://www.astronexus.com/projects/hyg" target="_blank" rel="noopener">HYG 4.2</a> by David Nash / Astronomy Nexus (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>) ends at apparent magnitude 5.4 and favours nearby or luminous stars. ${stars.length-sample.length} entries lack a usable distance or colour. The model uses approximate distances and ignores interstellar extinction, which can make remote stars appear fainter and redder. Plot colours are illustrative.</p>
       </details>
     </div>`;
   const get = (name:string) => root.querySelector<HTMLElement>(".starlab-"+name)!;
@@ -251,7 +249,6 @@ export function starLab(root:HTMLElement):()=>void {
     get("flux").textContent=flux;
     get("luminosity").textContent=luminosity;
     get("swap").toggleAttribute("disabled",s===comparison);
-    get("atlas").setAttribute("href","#atlas/star/"+s.id);
     const position=s.name+", magnitude "+signed(value(s))+" "+view+", B−V "+signed(s.bv,3)+".";
     root.querySelector('[role="status"]')!.textContent=position+" "+get("rank").textContent+
       ". Relative to "+comparison.name+", V-band flux "+flux+", V-band luminosity "+luminosity+".";

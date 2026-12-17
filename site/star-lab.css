@@ -3,7 +3,6 @@
   display:grid;grid-template-columns:minmax(0,2fr) minmax(272px,1fr);
   gap:clamp(28px,5cqw,75px);align-items:stretch;
 }
-.red-light .starlab-shell {filter:url(#redFilter)}
 .starlab-graph {min-width:0;display:flex;flex-direction:column}
 .starlab-plot {position:relative;flex:1;min-height:clamp(320px,36cqw,450px);margin-block:10px}
 .starlab-plot canvas {position:absolute;width:100%;height:100%;cursor:crosshair}
@@ -33,7 +32,6 @@
 .starlab-relative:after {bottom:10px}
 .starlab-relative+.starlab-table {margin-top:8px}
 .starlab-links {justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:3px}
-.starlab-shell .starlab-atlas {display:inline-flex;align-items:center;gap:7px;color:var(--star-accent);text-decoration:none}
 .starlab-method {margin-top:14px;color:var(--soft)}
 .starlab-method summary {padding:8px 0;font-size:14px;font-weight:480}
 .starlab-method p {font-size:14px;line-height:1.6;max-width:82ch}

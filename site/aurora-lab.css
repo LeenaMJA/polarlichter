@@ -1,7 +1,6 @@
 .auroralab-figure {margin:0;container-type:inline-size}
 .auroralab-scene {position:relative;overflow:hidden;background:#080e22}
 .auroralab-figure canvas {width:100%;height:clamp(310px,48cqw,480px)}
-.red-light .auroralab-scene {filter:url(#redFilter)}
 .auroralab-guide {position:absolute;inset:0;color:#fff5de;background:linear-gradient(90deg,#000b1d9c,transparent 41%)}
 .auroralab-guide div {position:absolute;left:4%;transform:translateY(-50%);text-shadow:0 1px 5px #020714,0 0 14px #000}
 .auroralab-guide b {display:block;font:550 15px/1.42 "DM Sans",sans-serif}

@@ -185,7 +185,7 @@ function landscape(c:CanvasRenderingContext2D,w:number,h:number,horizon:number) 
   }
 }
 
-function renderScene(width:number,height:number) {
+export function renderScene(width:number,height:number) {
   const w=Math.min(1660,Math.round(width*2)),h=Math.round(height*w/width),horizon=Math.round(h*.745);
   const layers=curtains(w,h);
   const backdrop=surface(w,h),stars=seed(39);

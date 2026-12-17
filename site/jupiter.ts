@@ -4,7 +4,6 @@ import {
   IO_RADIUS_KM, EUROPA_RADIUS_KM, GANYMEDE_RADIUS_KM, CALLISTO_RADIUS_KM,
 } from "astronomy-engine";
 import { observers, type City } from "./sky";
-import { icon } from "./icons";
 
 const moons = [
   { key:"io", name:"Io", numeral:"I", color:"#ffcf6c", note:"Io is the most volcanically active world in our solar system. Watch how quickly it passes the outer moons." },
@@ -77,7 +76,7 @@ function planet(c:CanvasRenderingContext2D, radius:number, polar:number) {
   c.restore();
 }
 
-export function setupJupiter(root:HTMLElement,jump:(date:Date)=>void) {
+export function setupJupiter(root:HTMLElement) {
   root.classList.add("jove");
   root.innerHTML=`
     <div class="jove-top">
@@ -99,9 +98,8 @@ export function setupJupiter(root:HTMLElement,jump:(date:Date)=>void) {
     </div>
     <p id="joveNote" role="status"></p>
     <div class="jove-actions">
-      <button type="button" id="joveDemo">See a double transit ${icon("arrow")}</button>
-      <button type="button" id="joveReset">Reset</button>
-      <button type="button" id="joveJump">Show in atlas ${icon("orbit")}</button>
+      <button type="button" id="joveReset">Reset to transit</button>
+      <span>Approximate positions · Moon sizes exaggerated</span>
     </div>
     <details>
       <summary>Reading the telescope</summary>
@@ -119,7 +117,7 @@ export function setupJupiter(root:HTMLElement,jump:(date:Date)=>void) {
   const canvas=get("Field") as HTMLCanvasElement;
   const slider=get("Scroll") as HTMLInputElement;
   const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>("[data-moon]"));
-  let original:Date, date:Date, origin:number, city:City;
+  let date:Date, city:City;
   let selected=0, zoom=false, mirror=false, tracks=false;
   let field:ReturnType<typeof positions>;
   let marks:{x:number;y:number;index:number}[]=[];
@@ -223,7 +221,7 @@ export function setupJupiter(root:HTMLElement,jump:(date:Date)=>void) {
   }
 
   function update() {
-    date=new Date(origin+slider.valueAsNumber*minute);
+    date=new Date(crossing+slider.valueAsNumber*minute);
     field=positions(date);
     const altitude=(body:Body)=>{
       const eq=Equator(body,date,observers[city],true,true);
@@ -246,7 +244,7 @@ export function setupJupiter(root:HTMLElement,jump:(date:Date)=>void) {
     });
     const description=field.points.map((p,i)=>moons[i].name+" "+p.state).join(", ");
     canvas.setAttribute("aria-label","Jupiter at "+local+". "+description+". Offsets in Jupiter radii.");
-    const demo=origin===crossing && Math.abs(slider.valueAsNumber)<=90 && (selected===0 || selected===2);
+    const demo=Math.abs(slider.valueAsNumber)<=90 && (selected===0 || selected===2);
     const note=get("Note");
     if (tracks) {
       note.textContent=`Follow ${moons[selected].name} from top to bottom over 48 hours. The horizontal line marks your time. An open dot means the moon is behind Jupiter.`;
@@ -258,12 +256,8 @@ export function setupJupiter(root:HTMLElement,jump:(date:Date)=>void) {
     paint();
   }
 
-  function start(base:number, closeUp:boolean) {
-    origin=base;
-    // Stay within the atlas's supported Eastern observing nights.
-    slider.min=String(Math.max(-1440,Math.ceil((Date.parse("1970-01-01T17:00Z")-base)/(5*minute))*5));
-    slider.max=String(Math.min(1440,Math.floor((Date.parse("2100-01-01T17:00Z")-base)/(5*minute))*5));
-    slider.value="0"; zoom=closeUp; tracks=false; mirror=false; selected=0;
+  function reset() {
+    slider.value="0"; zoom=true; tracks=false; mirror=false; selected=0;
     update();
   }
   function pick(i:number) {
@@ -288,15 +282,12 @@ export function setupJupiter(root:HTMLElement,jump:(date:Date)=>void) {
   get("Mirror").onclick=()=>{mirror=!mirror;update();};
   get("Zoom").onclick=()=>{zoom=!zoom;tracks=false;update();};
   get("Tracks").onclick=()=>{tracks=!tracks;zoom=false;update();};
-  get("Jump").onclick=()=>jump(date);
-  get("Demo").onclick=()=>start(crossing,true);
-  get("Reset").onclick=()=>start(original.getTime(),false);
+  get("Reset").onclick=reset;
   new ResizeObserver(paint).observe(canvas);
   document.fonts.ready.then(paint);
-  return (time:Date,place:City)=>{
-    original=time;
+  return (place:City)=>{
     city=place;
     root.querySelector("details")!.open=false;
-    start(time.getTime(),false);
+    reset();
   };
 }

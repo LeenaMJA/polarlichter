@@ -9,7 +9,7 @@
     "data": "python3 -B -m pipeline",
     "preview": "python3 -m http.server --bind 127.0.0.1 --directory dist 8000",
     "test:optics": "node tests/optics.mjs",
-    "test:browser": "node tests/replay.mjs && node tests/restore.mjs && node tests/guide.mjs"
+    "test:browser": "node tests/events.mjs && node tests/quizzes.mjs && node tests/instruments.mjs && node tests/courses.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

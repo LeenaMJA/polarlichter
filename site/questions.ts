@@ -101,7 +101,7 @@ const questions:Record<Topic,Item[]>={
       ["km", 100/(1/Math.tan(60*rad)+1/Math.tan(75*rad))],
       "118 km","173 km","59 km",
       "For a height h, the horizontal distances are h cot 60° and h cot 75°. Their sum is 100 km. Solving gives h ≈ 118 km. Matching the same feature in both images is essential."],
-    ["For both provinces in the hour starting at 02:00 UTC on May 11, the replay counts 34 sighting starts and 6 submissions. Assuming no early or missing submissions, what is the minimum number of those 34 filed in later hours?",
+    ["Between 02:00 and 03:00 UTC on May 11, 2024, observers in Ontario and Québec recorded 34 new aurora sightings. Only 6 reports arrived that hour. If each sighting was reported once, at or after its start, what is the minimum number of those 34 reported in later hours?",
       ["reports", 34-6],
       "28","34","0",
       "At most six of the 34 could have arrived in the same hour. Some receipts may concern earlier sightings, so the number still outstanding lies between 28 and 34. The two hourly totals alone cannot identify the pairs."],

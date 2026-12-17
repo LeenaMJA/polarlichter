@@ -1,4 +1,7 @@
-import { upcomingPhases, phaseDates } from "./lunar-lab";
+import { courseLink } from "./curriculum";
+import { setupPlanner } from "./planner";
+import { setupJupiter } from "./jupiter";
+import { phaseDates } from "./lunar-lab";
 import { newEvents } from "./new-events";
 import { calendar } from "./calendar";
 import { illustrate } from "./plates";
@@ -103,6 +106,7 @@ const session = (e: SkyEvent) => {
 };
 const art = (e: SkyEvent) => `<canvas width="540" height="320" class="event-art" data-plate="${e.art}" aria-hidden="true"></canvas>`;
 function details(e: SkyEvent, past: boolean) {
+  const topic = e.kind==="moon" ? "moon" : e.kind==="meteor" ? "meteors" : "planets";
   byId("eventName").textContent = e.title;
   byId("eventBody").innerHTML = `${art(e)}
     <div class="event-text">
@@ -113,9 +117,11 @@ function details(e: SkyEvent, past: boolean) {
       <p>${e.look}</p>
       <h3>Viewing tip</h3>
       <p>${e.gear}</p>
-      <div class="event-actions"><a class="atlas-link" href="#atlas/${e.key}">${icon("orbit")} ${e.key==="transit"?"Replay the transit":"Find in star atlas"}</a>
-      ${past ? "" : `<a class="save" download="${e.key}.ics" href="${calendar(e)}">${icon("download")}Save viewing time (.ics)</a>`}
-      </div><p><a class="event-learn" href="#learn/${e.kind==="moon"?"moon":e.kind==="meteor"?"meteors":"planets"}">Learn about ${e.kind==="moon"?"Moon phases":e.kind==="meteor"?"meteor showers":"the planets"} ${icon("arrow")}</a></p>
+      <div class="event-actions">
+        ${e.key==="transit" ? `<button type="button" id="eventTransit" aria-haspopup="dialog">${icon("orbit")} Simulate the transit</button>` : ""}
+        ${past ? "" : `<a class="save" download="${e.key}.ics" href="${calendar(e)}">${icon("download")}Save viewing time (.ics)</a>`}
+      </div>
+      <p><a class="event-learn" href="${courseLink(topic)}">Study ${topic==="moon"?"Moon phases":topic==="meteors"?"meteor showers":"planetary motion"} ${icon("arrow")}</a></p>
       <div class="sources">Sources ${e.references.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name} ${icon("arrowUpRight")}</a>`).join("")}</div>
     </div>`;
   illustrate(byId("eventBody"));
@@ -124,17 +130,23 @@ function details(e: SkyEvent, past: boolean) {
   };
 }
 
-export function setupEvents(show: (id: string) => void, pause: () => void, atlas:(key:string|null)=>void, learn:(route:string|null)=>void) {
+export function setupEvents(show: (id: string) => void): () => void {
+  const planner = setupPlanner(byId("planner"));
+  const telescope = setupJupiter(byId("jupiter"));
+  const phases = byId("nextPhases").querySelector<HTMLElement>(".phase-list")!;
+  byId("guidePlan").onclick = () => {
+    planner.open(new Date());
+    show("planDialog");
+  };
   let kind: Kind | "all" = "all";
   const schedule = byId("schedule");
   const filters = document.querySelectorAll<HTMLButtonElement>("[data-kind]");
-  const inGuide = () => location.hash === "#events";
 
   function render() {
     const now = new Date();
     rendered = state(now);
     byId("nextPhases").hidden=kind==="planet" || kind==="meteor";
-    phaseDates(byId("nextPhases").querySelector<HTMLElement>(".phase-list")!);
+    phaseDates(phases);
     const selected = events.filter(e => kind === "all" || kind === e.kind);
     const past = (e: SkyEvent) => Date.parse(e.end) <= now.getTime();
     const upcoming = selected.filter(e => !past(e));
@@ -171,71 +183,14 @@ export function setupEvents(show: (id: string) => void, pause: () => void, atlas
     const e = events.find(event => event.key === key);
     if (e) {
       details(e, Date.parse(e.end) <= Date.now());
+      if (e.key === "transit") byId("eventTransit").onclick = () => {
+        show("joveDialog");
+        telescope(planner.city);
+      };
       show("event");
     }
   };
 
-  function nextNight() {
-    const upcoming=events.find(e=>Date.parse(e.end)>Date.now());
-    const teaser=byId("nextNight");
-    if (!upcoming) {
-      const first=upcomingPhases(new Date())[0];
-      const when=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",dateStyle:"medium"}).format(first.time);
-      teaser.removeAttribute("aria-haspopup");
-      teaser.textContent="Next phase · "+when+" · "+first.name+" →";
-      teaser.onclick=()=>{location.hash="#learn/moon/"+first.step;};
-      return;
-    }
-    teaser.setAttribute("aria-haspopup","dialog");
-    teaser.textContent=(Date.parse(upcoming.start)<=Date.now()?"Viewing now":"Next event")+
-      " · "+upcoming.date+" · "+upcoming.title+" →";
-    teaser.onclick=()=>{
-      details(upcoming,Date.parse(upcoming.end)<=Date.now());
-      show("event");
-    };
-  }
-
-  function route() {
-    const guide = inGuide();
-    const map = location.hash.split("/")[0] === "#atlas";
-    const hash=location.hash.slice(1)||"learn";
-    const section=hash.split("/")[0];
-    const reading=section==="learn" || section==="quizzes";
-    const routeName = reading ? section : guide ? "events" : map ? "atlas" : "replay";
-    pause();
-    document.querySelector<HTMLDialogElement>("dialog[open]")?.close();
-    document.body.classList.toggle("show-events", guide);
-    document.body.classList.toggle("show-atlas", map);
-    byId("atlas").hidden = !map;
-    document.body.classList.toggle("show-learn",reading);
-    byId("history").hidden = reading || guide || map;
-    byId("learning").hidden = !reading;
-    byId("guide").hidden = !guide;
-    const title = byId("title");
-    title.innerHTML = guide ? "Sky <em>events</em>" : map ? "Star <em>atlas</em>" : "Aurora <em>replay</em>";
-    document.title = "Polarlichter · " + title.textContent;
-    for (const link of document.querySelectorAll<HTMLAnchorElement>(".pages a")) {
-      if (link.hash === "#"+routeName) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
-    if (guide) render();
-    atlas(map ? hash.split("/").slice(1).join("/") : null);
-    learn(reading?hash:null);
-    if (reading) nextNight();
-    window.scrollTo(0, 0);
-    if (location.hash) (reading?byId("learnTitle"):title).focus({preventScroll:true});
-    if (/^learn[/]moon[/][0246]$/.test(hash)) {
-      const selected=document.querySelector<HTMLElement>(".moonlab-stops button[aria-pressed=true]");
-      selected?.focus({preventScroll:true});
-      byId("demonstration").scrollIntoView({block:"start"});
-    }
-    if (hash==="atlas/patterns" || hash==="atlas/light") {
-      const focus=byId(hash==="atlas/patterns"?"skyQuiz":"lightYear");
-      focus.tabIndex=hash==="atlas/patterns"?-1:0;
-      focus.focus({preventScroll:true});
-      focus.scrollIntoView({block:"center"});
-    }
-  }
   // Keep countdowns and the archive current if the tab stays open overnight.
   let rendered = "";
   function state(now: Date) {
@@ -243,23 +198,12 @@ export function setupEvents(show: (id: string) => void, pause: () => void, atlas
     return dateKey.format(now) + phase.join("");
   }
   function refresh() {
-    if (document.hidden || document.querySelector("dialog[open]")) return;
-    if (inGuide() && state(new Date())!==rendered) render();
-    if (!byId("learning").hidden) nextNight();
-    for(const list of document.querySelectorAll<HTMLElement>(".phase-list")) phaseDates(list);
+    if (document.hidden || byId("guide").hidden || document.querySelector("dialog[open]")) return;
+    if (state(new Date()) !== rendered) render();
+    else phaseDates(phases);
   }
   window.setInterval(refresh, 60000);
-  // A phase link may already be in the address bar after a manual scrub.
-  document.addEventListener("click",event=>{
-    if (!(event.target instanceof Element)) return;
-    const link=event.target.closest<HTMLAnchorElement>("a.phase-date");
-    if (link && link.hash===location.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      route();
-    }
-  });
-  window.addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", refresh);
-  byId("event").addEventListener("close", refresh);
-  route();
+  for (const id of ["event", "planDialog", "joveDialog"]) byId(id).addEventListener("close", refresh);
+  return render;
 }

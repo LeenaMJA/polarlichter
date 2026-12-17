@@ -8,142 +8,33 @@
   <!-- style -->
 </head>
 <body>
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <filter id="redFilter" color-interpolation-filters="sRGB">
-      <feColorMatrix type="matrix" values=".27 .7 .16 0 0  .06 .11 .05 0 0  .03 .06 .02 0 0  0 0 0 1 0"/>
-    </filter>
-  </svg>
-
   <header class="wrap">
     <div class="mast">
       <div class="identity">
-        <a class="brand" href="#learn">
+        <a class="brand" href="#courses">
           <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle r="10.5" cx="16" cy="16"/>
             <ellipse rx="16" ry="4" cx="16" cy="16" transform="rotate(-35,16,16)"/>
           </svg>Polarlichter
         </a>
-        <details id="topicSwitch">
-          <summary><span id="topicName">Topics</span><span class="sr"> · Choose a topic</span></summary>
-          <nav id="chapters" aria-label="Astronomy topics"></nav>
-        </details>
       </div>
       <nav class="pages" aria-label="Explore Polarlichter">
-        <a href="#learn">Guide</a>
-        <a href="#atlas" aria-label="Star atlas">Atlas</a>
-        <a href="#events" aria-label="Sky events">Events</a>
+        <a href="#courses">Courses</a>
+        <a href="#events">Events</a>
         <a href="#quizzes">Quizzes</a>
-        <a href="#replay" aria-label="Aurora replay">Replay</a>
       </nav>
-      <button type="button" class="methods print-open" id="makePrint" aria-label="Make a sky print"><i data-icon="print"></i><span>Make a sky print</span></button>
-      <a class="methods forecast" href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" aria-label="Open NOAA aurora forecast" target="_blank" rel="noopener"><span>Aurora forecast</span><i data-icon="arrowUpRight"></i></a>
-      <button type="button" class="methods" aria-label="Data and methods" id="methods"><i data-icon="book"></i><span>Data &amp; methods</span></button>
     </div>
-    <div class="intro">
-      <h1 id="title" tabindex="-1">Aurora replay</h1>
+    <div class="intro" hidden>
+      <h1 id="title" tabindex="-1">Sky events</h1>
       <div class="details">
         <span><i data-icon="pin"></i>Ontario &amp; Québec</span>
-        <span id="dates"><i data-icon="calendar"></i>May 10–13, 2024</span>
         <span id="zone"><i data-icon="clock"></i>Eastern time</span>
       </div>
     </div>
   </header>
   <main class="wrap" id="learning" hidden>
-    <h1 class="sr" id="learnTitle" tabindex="-1">Astronomy guide</h1>
+    <h1 class="sr" id="learnTitle" tabindex="-1">Courses</h1>
     <div id="lesson"></div>
-    <button id="nextNight" aria-haspopup="dialog"></button>
-  </main>
-  <main class="wrap" id="history">
-    <div class="filters">
-      <div class="segmented" role="group" aria-label="Plot reports by">
-        <button type="button" data-clock="observed" aria-pressed="true"><i data-icon="eye"></i>Observed</button>
-        <button type="button" data-clock="submitted" aria-pressed="false"><i data-icon="send"></i>Submitted</button>
-      </div>
-      <div class="provinces" role="group" aria-label="Province">
-        <button type="button" data-region="both" aria-pressed="true">Both provinces</button>
-        <button type="button" data-region="ON" aria-pressed="false">Ontario</button>
-        <button type="button" data-region="QC" aria-pressed="false">Québec</button>
-      </div>
-    </div>
-    <div class="dashboard">
-      <section class="card replay" aria-labelledby="hourly">
-        <div class="card-head">
-          <h2 id="hourly">Reports per hour</h2>
-          <div id="legend" class="legend" aria-hidden="true"></div>
-        </div>
-        <div class="plot">
-          <div id="graph" class="graph" aria-hidden="true"></div>
-          <div class="scrub">
-            <div class="track"><div class="progress"></div><div class="knob"></div></div>
-            <input type="range" id="hour" min="0" max="95" step="1" aria-label="Replay hour in UTC">
-          </div>
-          <div class="axis" aria-hidden="true"></div>
-        </div>
-        <div class="player">
-          <div class="transport">
-            <button type="button" class="bare" id="back" aria-label="Previous hour" title="Previous hour"><i data-icon="prev"></i></button>
-            <button type="button" class="play" id="play" aria-label="Play replay" title="Play replay"><i data-icon="play"></i></button>
-            <button type="button" class="bare" id="next" aria-label="Next hour" title="Next hour"><i data-icon="next"></i></button>
-            <button type="button" class="speed" id="speed" aria-label="Playback speed 1×. Change speed" title="Change playback speed">1×</button>
-          </div>
-          <p id="stamp"></p>
-          <button type="button" class="peak" id="peak"><i data-icon="peak"></i>Jump to peak</button>
-        </div>
-        <p id="live" class="sr" aria-live="polite"></p>
-      </section>
-      <section class="card delay" aria-labelledby="delay">
-        <div class="card-head">
-          <h2 id="delay">Reporting gap</h2>
-          <button type="button" class="bare info" id="delayInfo" aria-label="How the reporting gap is calculated" title="How the reporting gap is calculated"><i data-icon="info"></i></button>
-        </div>
-        <div class="tally">
-          <p><b id="total"></b> sightings · <span id="asOf"></span></p>
-          <svg id="marks" aria-hidden="true" viewBox="0 0 300 75">
-            <defs>
-              <path id="starMark" d="M0 -6 Q1 -1 6 0 Q1 1 0 6 Q-1 1 -6 0 Q-1 -1 0 -6Z" stroke-linejoin="round"/>
-              <circle id="dotMark" r="1.85"/>
-            </defs>
-            <g id="symbols"></g>
-          </svg>
-        </div>
-        <div class="breakdown">
-          <div class="key"><span><svg class="filed" aria-hidden="true" viewBox="-8 -8 16 16"><use href="#starMark"/></svg>Submitted so far</span><b id="filed"></b></div>
-          <div class="key"><span><svg class="waiting" aria-hidden="true" viewBox="-8 -8 16 16"><use href="#starMark"/></svg>Seen, awaiting report</span><b id="waiting"></b></div>
-          <div class="key"><span><svg class="future" aria-hidden="true" viewBox="-8 -8 16 16"><use href="#dotMark"/></svg>Yet to be seen</span><b id="future"></b></div>
-        </div>
-        <div class="delay-stats">
-          <button type="button" class="key" id="late"><span>After May 13 <i data-icon="play"></i></span><b id="after"></b></button>
-          <div class="key">Median delay <b id="median"></b></div>
-        </div>
-      </section>
-    </div>
-    <div class="listen-bar">
-      <button type="button" id="listen" aria-pressed="false"><i data-icon="sound"></i><span>Listen to the storm</span></button>
-      <span class="listen-hint" id="listenHint">Hear each hour as you play or scrub.</span>
-      <a href="#atlas/replay"><i data-icon="orbit"></i>Sky at this hour <i data-icon="arrow"></i></a>
-    </div>
-    <div class="reading">
-      <i data-icon="info"></i>
-      <p id="interpretation"></p>
-    </div>
-    <section class="card magnet" aria-labelledby="magnet">
-      <div class="card-head">
-        <div>
-          <h2 id="magnet">Ottawa magnetometer</h2>
-          <p>Hourly range of the northward magnetic field (X)</p>
-        </div>
-        <div class="measure"><strong id="nT"></strong> nT<span id="magTime"></span></div>
-      </div>
-      <div class="magplot">
-        <div class="graph" id="field" aria-hidden="true"></div>
-        <div class="axis" aria-hidden="true"></div>
-      </div>
-      <p class="caption">Ottawa station only · Natural Resources Canada via <a href="https://intermagnet.org/data_conditions.html">INTERMAGNET</a> · Hourly ranges derived from minute readings · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
-    </section>
-    <footer>
-      <p>Sightings from <a href="https://zenodo.org/records/16783265">Aurorasaurus <i data-icon="arrowUpRight"></i></a></p>
-      <p>All times in UTC</p>
-    </footer>
   </main>
   <main class="wrap" id="guide" hidden>
     <div class="event-tools">
@@ -171,83 +62,8 @@
       <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" target="_blank" rel="noopener">NOAA forecast <i data-icon="arrowUpRight"></i></a>
     </aside>
     <footer><p>Times follow Toronto, Ottawa and Montréal. Weather and your local horizon affect visibility. Artwork is illustrative.</p>
-    <a href="#replay">Aurora replay <i data-icon="arrow"></i></a></footer>
-  </main>
-  <main class="wrap" id="atlas" hidden>
-    <div class="atlas-toolbar">
-      <div class="provinces" role="group" aria-label="Sky above">
-        <button type="button" data-city="Toronto" aria-pressed="false">Toronto</button>
-        <button type="button" data-city="Ottawa" aria-pressed="true">Ottawa</button>
-        <button type="button" data-city="Montréal" aria-pressed="false">Montréal</button>
-      </div>
-      <div class="tools" aria-label="Observing tools" role="group">
-        <button id="planOpen" aria-haspopup="dialog"><i data-icon="calendar"></i>Moonless nights</button>
-        <button id="joveOpen" aria-haspopup="dialog"><i data-icon="jove"></i>Jupiter’s moons</button>
-        <button id="trailsOpen" aria-haspopup="dialog"><i data-icon="trails"></i>Star trails</button>
-      </div>
-      <button class="red-mode" id="red" aria-pressed="false"><i data-icon="moon"></i>Red light</button>
-    </div>
-    <div class="atlas-grid">
-      <section class="card globe" aria-label="Interactive star chart">
-        <div class="chart-options">
-          <button id="lines" aria-pressed="true"><i data-icon="map"></i>Patterns</button>
-          <button id="names" aria-pressed="true">Aa &nbsp; Labels</button>
-          <button id="findOpen" aria-haspopup="dialog"><i data-icon="find"></i>Search</button>
-          <button id="skyHelp" class="bare" aria-label="How to read the map"><i data-icon="info"></i></button>
-        </div>
-        <canvas id="skyChart" width="1400" height="1400" role="img" aria-label="Sky above Ottawa"></canvas>
-        <div class="atlas-hint" id="mapTip">Tap a star to explore · Centre is overhead</div>
-      </section>
-      <div class="atlas-controls">
-        <section class="card night">
-          <div class="card-head"><h2>Sky clock</h2><span id="sunState"></span></div>
-          <select id="scene" aria-label="Choose a night"></select>
-          <div class="night-time">
-            <button class="play" id="spin" aria-label="Play sky time lapse"><i data-icon="play"></i></button>
-            <div><strong id="localHour"></strong><span id="nightStamp"></span></div>
-            <label for="nightDate" class="date-button"><i data-icon="calendar"></i> Date<input id="nightDate" aria-label="Evening date" type="date" min="1970-01-01" max="2099-12-31"></label>
-          </div>
-          <input type="range" id="nightRange" aria-label="Time from one Eastern noon to the next" min="0" max="1440" value="600">
-          <div class="time-labels"><span>Noon</span><span id="midnight">Midnight</span><span>Noon</span></div>
-        </section>
-        <section class="card finder">
-          <h2>Light finder</h2>
-          <p>Pick a year that matters to you. Find a star whose light began its journey around then.</p>
-          <form id="lightForm">
-            <input type="number" required min="1" max="2026" aria-label="Year the light left" id="lightYear" value="2000">
-            <button type="submit">Find a star <i data-icon="arrow"></i></button>
-          </form>
-          <div class="object">
-            <div class="object-top">
-              <div class="star-symbol" aria-hidden="true"></div>
-              <div><h3 id="target"></h3><p id="bearing"></p></div>
-              <button id="another" type="button" title="Select another bright star" aria-label="Select another bright star" class="bare"><i data-icon="next"></i></button>
-            </div>
-            <p id="story"></p>
-            <div class="object-actions">
-            <button id="trackOpen" aria-haspopup="dialog"><i data-icon="peak"></i>Night path</button>
-            <button id="notesOpen" aria-haspopup="dialog"><i data-icon="book"></i>Field notes</button>
-            </div>
-          </div>
-          <a class="atlas-lesson" id="atlasLesson" href="#learn"><i data-icon="book"></i><span></span><i data-icon="arrow"></i></a>
-          <span id="skyStatus" class="sr" aria-live="polite"></span>
-        </section>
-      </div>
-    </div>
-    <section id="skyQuiz" aria-label="Constellation challenge"></section>
-    <footer class="sky-credit">
-      <p>Adapted from <a href="https://www.astronexus.com/projects/hyg" target="_blank" rel="noopener">HYG 4.2 · David Nash</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> · <a href="https://www.geonames.org/ca/largest-cities-in-canada.html" target="_blank" rel="noopener">GeoNames</a></p>
-      <button class="print-again"><i data-icon="print"></i> Make a sky print</button>
     </footer>
   </main>
-  <dialog class="wide" id="findDialog" aria-labelledby="findTitle">
-    <form method="dialog"><h2 id="findTitle">Find in the sky</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <div id="finder"></div>
-  </dialog>
-  <dialog class="wide" id="trailsDialog" aria-labelledby="trailsTitle">
-    <form method="dialog"><h2 id="trailsTitle">Star trails</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <div id="trails"></div>
-  </dialog>
   <dialog class="wide" id="joveDialog" aria-labelledby="joveTitle">
     <form method="dialog"><h2 id="joveTitle">Jupiter’s moons</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
     <div id="jupiter"></div>
@@ -256,102 +72,9 @@
     <form method="dialog"><h2 id="planTitle">Moonless nights</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
     <div id="planner"></div>
   </dialog>
-  <dialog id="notesDialog" aria-labelledby="notesTitle">
-    <form method="dialog"><h2 id="notesTitle">Field notes</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <div id="notebook">
-      <div id="noteEditor">
-        <h3 id="noteTarget"></h3><span id="noteStamp"></span>
-        <textarea id="entryText" aria-label="Your field note" placeholder="A clear patch between the clouds…" rows="3" maxlength="2000"></textarea>
-        <div class="note-actions">
-          <button id="writeNote" class="atlas-link"></button><button id="stopEdit">Cancel edit</button>
-        </div>
-        <p id="notePrivacy"></p>
-        <div class="note-actions note-caption"><h3 id="noteCount"></h3>
-          <a href="#" id="exportNotes" class="save" download="Polarlichter-field-notes.txt"><i data-icon="download"></i>Save text</a>
-        </div>
-        <div class="note-actions">
-          <div class="note-actions" id="noteBackups"></div>
-          <button id="restoreNotes" aria-describedby="noteHelp" aria-controls="importPreview">Restore backup</button>
-          <input id="noteFile" hidden type="file" accept=".json,application/json" aria-label="Choose a JSON backup">
-        </div>
-        <p id="noteHelp"></p>
-        <div class="note-actions"><span id="noteStatus" role="status"></span><button id="undoNote" hidden>Undo delete</button></div>
-      </div>
-      <section id="importPreview" aria-labelledby="importTitle" hidden>
-        <h3 id="importTitle" tabindex="-1" aria-describedby="importName importSummary importPolicy">Review backup</h3>
-        <span id="importName" dir="auto"></span>
-        <p id="importSummary" role="status" aria-atomic="true"></p>
-        <p id="importPolicy"></p>
-        <button id="skipChoices" hidden>Skip to restore actions</button>
-        <ol id="importRows" aria-label="Notes in this backup" tabindex="0"></ol>
-        <div class="note-actions">
-          <button id="cancelImport">Cancel</button>
-          <button id="confirmImport" aria-describedby="importSummary"></button>
-        </div>
-      </section>
-      <p id="importError" role="alert" tabindex="-1"></p>
-      <div id="entries"></div>
-    </div>
-  </dialog>
-  <dialog id="aboutMap" aria-labelledby="mapTitle">
-    <form method="dialog"><h2 id="mapTitle">Reading the sky</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <h3>Look up</h3>
-    <p>Imagine holding the map overhead with north pointing north. East is on the left. The rim is the horizon. The dashed circles mark 30° and 60° above it. Tap a star or cycle through the bright ones using the next button.</p>
-    <h3>Travel through the night</h3>
-    <p>Pick a city and a night. Date chooses the evening, with the slider running from noon until noon the following day. The clock uses Eastern time, including daylight saving. Try a meteor shower to find its radiant, the point the trails appear to come from.</p>
-    <h3>How old is the light?</h3>
-    <p>Light travels one light-year in a year. Light finder looks for a star above the horizon whose light left closest to the middle of the year you chose. It favours a bright star if two matches are equally close. Distances and departure years are approximate. A distant match can be many years away from your request.</p>
-    <h3>Plan an observation</h3>
-    <p>Try Search to find a star or planet, or Night path to follow the selected object. Choose Night high to jump to its highest sampled position after dark. Moonless nights compares the hours of darkness without the Moon across a month.</p>
-    <p>Open Jupiter’s moons for a telescope view, or Star trails to make a simulated long exposure. Field notes saves this sky, including your selected object, city and time, in the current browser. Use Back up JSON to keep a private copy and Restore backup to review it before adding notes.</p>
-    <h3>What the map leaves out</h3>
-    <p>The chart uses fixed J2000 star positions, city centres and an ideal geometric horizon. Star sizes and the Milky Way glow are illustrative. It includes stars down to magnitude 5.4, even during daylight. It does not model weather, buildings, light pollution, auroras, eclipse shading or individual meteors.</p>
-  </dialog>
-  <dialog id="printDialog" aria-labelledby="printTitle">
-    <form method="dialog"><h2 id="printTitle">Your sky print</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <canvas id="proof" width="1440" height="1800" role="img" aria-label="Preview of the selected sky print"></canvas>
-    <label for="dedication">Personal message</label>
-    <input id="dedication" maxlength="68" placeholder="The sky the night we met" autocomplete="off">
-    <a download="Polarlichter.png" class="save" id="savePrint"><i data-icon="download"></i>Download PNG</a>
-  </dialog>
   <dialog id="event" aria-labelledby="eventName">
     <form method="dialog"><h2 id="eventName"></h2><button class="bare" aria-label="Close event details"><i data-icon="close"></i></button></form>
     <div id="eventBody"></div>
-  </dialog>
-  <dialog id="about" aria-labelledby="about-title">
-    <form method="dialog"><h2 id="about-title">Data &amp; methods</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <h3>One set of sightings, two clocks</h3>
-    <p>Observed counts each positive report in the hour someone first saw the aurora. Submitted counts it in the hour Aurorasaurus received it. A sighting that lasted several hours counts once. Different reports can describe the same display.</p>
-    <p id="finding"></p>
-    <h3>Which reports count?</h3>
-    <p>We selected reports with an observation start from May 10 at 00:00 up to May 14 at 00:00 UTC, 2024, with the end excluded. UTC keeps both provinces on a shared timeline. For example, May 11 at 02:00 UTC was May 10 at 10 pm in Toronto and Montréal.</p>
-    <p>Of 88 Ontario and Québec reports in the <a href="https://zenodo.org/records/16783265">cleaned Aurorasaurus dataset</a>, 9 said the aurora was not visible. The remaining 79 had distinct observation IDs and both timestamps. We used the country and province fields. Only hourly counts and summary statistics reach this page.</p>
-    <h3>Why the times differ</h3>
-    <p>People can submit hours or months later. The solid line follows the selected clock. The dashed line shows the other clock on the same scale. Each point represents a whole UTC hour. The chart covers four days. Select “After May 13” to see the extra submission hours. The median uses elapsed time from each reported start to submission. The reporting gap counts sightings that had begun by the end of the selected hour and had yet to be submitted. Each symbol represents one report in the selected cohort. The symbols show counts and have no geographic meaning.</p>
-    <h3>What shapes the counts?</h3>
-    <p>These are voluntary reports. Population, cloud cover, light pollution, internet access and awareness of the project influence who reports. The site also had an <a href="https://doi.org/10.3389/fspas.2026.1883317">outage</a> around midnight UTC on May 10–11. A quiet hour may simply lack reports. Counts cannot measure aurora brightness. The artwork is illustrative.</p>
-    <h3>Listen to the storm</h3>
-    <p>The sound is generated from the plotted data. Left chimes follow sightings, right chimes follow submissions, and the selected clock is louder. More reports produce higher, fuller notes. Ottawa’s field range shapes a low background tone. These are synthesized notes.</p>
-    <h3>Ottawa magnetic field</h3>
-    <p>The separate plot shows the maximum minus the minimum of 60 one-minute northward field readings per UTC hour in nanoteslas. It follows the selected hour and stays independent of the province and reporting clock. One station cannot describe visibility across two provinces.</p>
-    <p>We thank the Geological Survey of Canada, Natural Resources Canada, for operating Ottawa (OTT) and <a href="https://imag-data.bgs.ac.uk/GIN_V1/">INTERMAGNET</a> for the definitive data and its observatory standards. Polarlichter calculated the hourly ranges under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
-  </dialog>
-  <dialog id="arrivals" aria-labelledby="arrivalTitle">
-    <form method="dialog"><h2 id="arrivalTitle">Reporting delay</h2><button class="bare" aria-label="Close"><i data-icon="close"></i></button></form>
-    <h3 id="regionName"></h3>
-    <p id="gapDetail"></p>
-    <p>Each symbol counts one sighting. Dots count future sightings, open stars count sightings awaiting a report, and filled stars count reports already received. The gap is the number of open stars at the end of the selected hour. Switching clocks leaves this tally unchanged.</p>
-    <h3>All four days</h3>
-    <p id="reconciliation"></p>
-    <p id="delayText"></p>
-    <div id="tail"></div>
-    <h3>Submissions after May 13</h3>
-    <p>Only hours with arrivals are listed. Each of these sightings began during the replay.</p>
-    <table>
-      <thead><tr><th scope="col">Date in 2024</th><th scope="col">Hour (UTC)</th><th scope="col">Reports</th></tr></thead>
-      <tbody id="lateRows"></tbody>
-      <tfoot id="lateTotal"></tfoot>
-    </table>
   </dialog>
   <!-- app -->
 </body>

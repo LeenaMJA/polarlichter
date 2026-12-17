@@ -1,5 +1,6 @@
 import { icon } from "./icons";
 import { deck, topics, type Question } from "./questions";
+import { courseLink } from "./curriculum";
 
 const storageKey="polarlichter.learn.v2";
 const known=new Set(deck.map(q=>q.id));
@@ -44,13 +45,12 @@ export function quizzes(root:HTMLElement,key:string) {
       <div class="quiz-index">${topics.map(t=>{
         const n=ofTopic(t.key).filter(q=>solved.has(q.id)).length;
         return `<article>
-          <div><h3>${t.name}</h3><a class="back-lesson" href="#learn/${t.key}">View model</a></div>
+          <div><h3>${t.name}</h3><a class="back-lesson" href="${courseLink(t.key)}" aria-label="Open lesson on ${t.name.toLowerCase()}">Open lesson</a></div>
           <span class="quiz-dots" aria-label="${n} of 4 solved">${[0,1,2,3].map(i=>'<i class="'+(i<n?'done':'')+'"></i>').join("")} ${n} / 4</span>
           <a class="go-quiz" href="#quizzes/${t.key}" aria-label="Start ${t.name} quiz">${n===4?"Retake":"Start"} ${icon("arrow")}</a>
         </article>`;
       }).join("")}</div>
-      <p class="diagram-note">${solved.size} of ${deck.length} questions answered correctly at least once. ${temporary?"Progress lasts only in this tab.":"Progress stays in this browser."}</p>
-      <footer><p>Visual identification</p><a href="#atlas/patterns">Identify a constellation ${icon("arrow")}</a></footer>`;
+      <p class="diagram-note">${solved.size} of ${deck.length} questions answered correctly at least once. ${temporary?"Progress lasts only in this tab.":"Progress stays in this browser."}</p>`;
     return;
   }
 
@@ -69,7 +69,7 @@ export function quizzes(root:HTMLElement,key:string) {
       <button id="newRound">${mixed?"New mixed quiz":"Take again"}</button>
       <a href="#quizzes">All quizzes ${icon("arrow")}</a></div>
       ${missed.map(q=>`<article><h3>${q.prompt}</h3><p><strong>${q.answer}.</strong> ${q.why}</p>
-        <a href="#learn/${q.topic}">Review ${q.name.toLowerCase()} ${icon("arrow")}</a></article>`).join("")}
+        <a href="${courseLink(q.topic)}">Review ${q.name.toLowerCase()} ${icon("arrow")}</a></article>`).join("")}
       </section>`;
     if(missed.length) get("retryMissed").onclick=()=>begin(missed);
     get("newRound").onclick=()=>begin(bundle());

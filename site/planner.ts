@@ -29,7 +29,7 @@ type Night = {
 };
 
 // The three supported locations have astronomical night throughout the year.
-// Keep only whole elapsed minutes between crossings for the atlas's minute slider.
+// Keep only whole elapsed minutes between crossings for the planner.
 function forecast(key:number, city:City):Night {
   const evening = noon(key);
   const place = observers[city];
@@ -84,7 +84,7 @@ function disc(phase:number, large=false) {
   </svg>`;
 }
 
-export function setupPlanner(root:HTMLElement, jump:(date:Date)=>void) {
+export function setupPlanner(root:HTMLElement) {
   root.classList.add("planner");
   root.innerHTML = `
     <div class="plan-top">
@@ -93,6 +93,9 @@ export function setupPlanner(root:HTMLElement, jump:(date:Date)=>void) {
         <h3 id="planMonth" aria-live="polite"></h3>
         <button id="planNext" type="button" aria-label="Next month">${icon("arrow")}</button>
       </div>
+      <select id="planCity" aria-label="Observing city">
+        ${Object.keys(observers).map(city=>`<option>${city}</option>`).join("")}
+      </select>
       <button id="planBest" type="button" title="Select the evening with the most moonless time this month"></button>
     </div>
     <div class="plan-columns">
@@ -114,7 +117,6 @@ export function setupPlanner(root:HTMLElement, jump:(date:Date)=>void) {
         </div>
         <div id="planLimits"></div>
         <div id="planChoice"></div>
-        <button type="button" id="planJump">Open sky in atlas ${icon("arrow")}</button>
         <a class="save" id="planSave" hidden>${icon("download")} Save moonless window (.ics)</a>
       </section>
     </div>
@@ -125,14 +127,15 @@ export function setupPlanner(root:HTMLElement, jump:(date:Date)=>void) {
   const next = get("planNext") as HTMLButtonElement;
   const slider = get("planTime") as HTMLInputElement;
   const days = get("planDays");
-  let city:City;
+  const place = get("planCity") as HTMLSelectElement;
+  let city:City = "Ottawa";
+  place.value = city;
   let nights:Night[];
   let best:Night;
   let selected:Night;
-  let moment:number;
 
   function moveTime() {
-    moment = selected.dusk + Number(slider.value)*minute;
+    const moment = selected.dusk + Number(slider.value)*minute;
     const free = selected.windows.find(w=>w.from<=moment && w.to>=moment);
     const save=get("planSave") as HTMLAnchorElement;
     save.hidden=!free || free.to<=Date.now();
@@ -216,11 +219,14 @@ export function setupPlanner(root:HTMLElement, jump:(date:Date)=>void) {
     else render(next.getUTCFullYear(),next.getUTCMonth(),next.getUTCDate(),true);
   };
   slider.oninput = moveTime;
-  get("planJump").onclick = ()=>jump(new Date(moment));
 
-  return (date:Date, location:City) => {
-    city=location;
-    // Use the next four whole weekends independently of the historical atlas date.
+  place.onchange = () => {
+    city = place.value as City;
+    open(new Date(selected.evening));
+  };
+
+  function open(date:Date) {
+    // Weekend picks are relative to today, independent of the selected month.
     const today=Date.parse(dateKey.format(new Date()));
     let friday=today+(5-new Date(today).getUTCDay()+7)%7*day;
     if(today===friday && Date.now()>=forecast(today,city).dusk)friday+=7*day;
@@ -236,8 +242,9 @@ export function setupPlanner(root:HTMLElement, jump:(date:Date)=>void) {
         render(pick.getUTCFullYear(),pick.getUTCMonth(),pick.getUTCDate(),true);
       };
     }
-    const key = Date.parse(dateKey.format(date)) - (Number(hour.format(date))<12 ? day : 0);
+    const key = Date.parse(dateKey.format(date));
     const evening = new Date(Math.max(Date.UTC(1970,0,1),Math.min(key,Date.UTC(2099,11,31))));
     render(evening.getUTCFullYear(),evening.getUTCMonth(),evening.getUTCDate());
-  };
+  }
+  return { open, get city() { return city; } };
 }

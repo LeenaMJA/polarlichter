@@ -37,8 +37,8 @@ function orbitPath(id:Body,date:Date) {
 const degrees=(value:number)=>value+"°";
 const fmt=new Intl.DateTimeFormat("en-CA",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 const tau=2*Math.PI;
-let selected=5;
 export function planetLab(root:HTMLElement) {
+  let selected=5;
   root.innerHTML=`
     <div class="world-grid">
       <div class="world-chart">
@@ -193,6 +193,7 @@ export function planetLab(root:HTMLElement) {
         const state=HelioState(id,date);
         const distance=Math.hypot(state.x,state.y,state.z);
         const speed=Math.hypot(state.vx,state.vy,state.vz)*KM_PER_AU/86400;
+        get("worldHint").dataset.au=String(distance);
         get("worldHint").textContent=distance.toFixed(3)+" AU · "+speed.toFixed(2)+" km/s";
       }
     });

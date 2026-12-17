@@ -126,6 +126,13 @@ function texture() {
 }
 
 // The same polyline parametrization drives the track, glow and moving marker.
+// Illustrative pair for the course index. The lab gives the physical radii.
+export function starCover(c:CanvasRenderingContext2D) {
+  const sprite=texture();
+  c.drawImage(sprite(solar[1]),-5,-31,320,320);
+  c.drawImage(sprite(massive[0]),256,68,166,166);
+}
+
 function track(stages:Stage[]){
   const points=stages.flatMap(({via=[],point},i)=>point?[...via,point].map((p,k)=>({
     ...p,step:i-1+(k+1)/(via.length+1)
