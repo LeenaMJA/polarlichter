@@ -1,0 +1,41 @@
+.exo {container:exo / inline-size}
+.exo-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(312px,1fr);align-items:center;gap:clamp(26px,5cqw,72px)}
+.exo-grid>div {min-width:0}
+.exo label,.exo-legend {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.exo-legend {justify-content:center;gap:22px;color:var(--soft)}
+.exo-legend span {display:flex;align-items:center;gap:8px}
+.exo-legend span:before {content:"";width:23px;border-top:2px solid var(--rust)}
+.exo-legend span+span:before {border-top:2px dashed #ffcb84}
+.exo-plot {width:100%;height:clamp(365px,38cqw,453px);margin-bottom:8px}
+.exo label span,.exo td {font:13px var(--mono);white-space:nowrap}
+.exo label span,.exo td:first-of-type {color:var(--rust)}
+.exo td:last-child {color:#ffcb84}
+.exo th,.exo td {padding:7px 0;text-align:right}
+.exo th:first-child {text-align:left}
+.exo th {color:var(--soft);font-weight:450;font-size:14px}
+.exo table {margin-top:6px}
+.exo h3 {font-size:clamp(26px,2.6cqw,34px)}
+.exo-controls p {color:#c3ccd7;line-height:1.6;margin:12px 0 18px}
+.exo details {font-size:14px;margin-top:13px;color:var(--soft)}
+.exo details summary {padding:9px 0}
+.exo details p {max-width:76ch;margin-top:9px;line-height:1.65}
+.exo input {width:100%;min-width:0;accent-color:var(--rust);height:38px;margin:0 0 7px}
+@media (forced-colors:none) {
+  .exo input {appearance:none;background:transparent}
+  .exo input::-webkit-slider-runnable-track {height:3px;background:linear-gradient(to right,var(--rust) var(--level),var(--rule) var(--level))}
+  .exo input::-webkit-slider-thumb {appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:var(--rust)}
+  .exo input::-moz-range-track {height:3px;background:var(--rule)}
+  .exo input::-moz-range-progress {height:3px;background:var(--rust)}
+  .exo input::-moz-range-thumb {width:15px;height:15px;border:0;border-radius:50%;background:var(--rust)}
+}
+@container exo (max-width:755px) {
+  .exo-grid {grid-template-columns:minmax(0,1fr);gap:12px}
+  .exo-plot {height:clamp(294px,75cqw,380px)}
+  .exo-controls p {margin:7px 0 12px;font-size:15px}
+  .exo table {margin:0}
+}
+@container exo (max-width:392px) {
+  .exo label,.exo-legend,.exo th {font-size:13px}
+  .exo label span,.exo td {font-size:12px}
+  .exo-legend {gap:14px}
+}

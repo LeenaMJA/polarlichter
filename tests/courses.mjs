@@ -203,7 +203,7 @@ async function complete(page, course, lesson, retry = false) {
 async function catalog(page) {
   await page.locator('.pages [href="#courses"]').press("Enter");
   await rows(page).first().waitFor();
-  assert.equal(await rows(page).count(), 4);
+  assert.equal(await page.locator(".course-list:not(.levels) .course-row").count(),4);
 }
 
 async function navigation() {
@@ -212,6 +212,14 @@ async function navigation() {
   await page.evaluate(data => {
     for (const [name, value] of Object.entries(data)) localStorage.setItem(name, value);
   }, sentinel);
+  await page.locator('.pages [href="#finished"]').press("Enter");
+  await page.locator(".history-empty a").press("Enter");
+  await page.locator(".course-list .course-row").first().waitFor();
+  for (const locked of ["gravity-2","gravity-3","exoplanets","case1","gravity-02","toString"]) {
+    await page.goto(url+"#courses/"+locked+"/1");
+    await page.locator(".course-list .course-row").first().waitFor();
+    assert.equal(await page.locator("#demonstration").count(),0);
+  }
   for (const hash of ["", "#learn", "#atlas", "#replay"]) {
     await page.goto(url + hash);
     await page.waitForURL(url + "#courses");
@@ -243,7 +251,7 @@ async function navigation() {
 async function curriculum() {
   const page = await open();
   const expected = [];
-  assert.deepEqual(await page.locator(".pages a").allTextContents(), ["Courses", "Events", "Quizzes"]);
+  assert.deepEqual(await page.locator(".pages a").allTextContents(), ["Courses", "Finished", "Events", "Quizzes"]);
   assert.equal(await rows(page).count(), 4);
   for (const course of Object.keys(lessons)) {
     await start(page, course, 1);
@@ -263,8 +271,13 @@ async function curriculum() {
   }
   await page.reload();
   assert.equal(JSON.parse(await read(page)).done.length, 16);
-  assert.equal(await page.locator(".catalog-heading span").textContent(), "16 of 16 lessons complete");
-  assert.equal(await page.locator(".course-action").filter({ hasText: "Review" }).count(), 4);
+  assert.equal(await page.locator(".catalog-heading span").textContent(), "4 finished");
+  assert.equal(await page.locator(".levels .course-row").count(),4);
+  await page.locator('.pages [href="#finished"]').press("Enter");
+  await page.locator(".finished-row").first().waitFor();
+  assert.equal(await page.locator(".finished-row").count(),4);
+  assert.equal(await page.locator(".level-link").count(),4);
+  assert.equal(await page.locator(".catalog-heading span").textContent(), "16 lessons complete");
   await page.close();
 }
 

@@ -7,6 +7,8 @@
 @import "./learn.css";
 @import "./planner.css";
 @import "./jupiter.css";
+@import "./exoplanets.css";
+@import "./doppler.css";
 @import "./courses.css";
 
 @font-face{font-family:"DM Sans";src:url("../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2");font-weight:100 1000;font-display:swap}

@@ -3,6 +3,13 @@ import type { Topic } from "./questions";
 type Question = [prompt:string, options:[string,string,string], answer:0|1|2];
 export type Lesson = {
   topic:Topic;
+  instrument?:{
+    mount:(root:HTMLElement)=>()=>void;
+    problem:string;
+    solution:string;
+    sources:[string,string][];
+  };
+  numeric?:{value:number;unit:string};
   title:string;
   concept:string;
   predict:Question;

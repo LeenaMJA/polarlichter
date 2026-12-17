@@ -2,7 +2,7 @@
 
 [Open the offline app](dist/index.html#courses) in a browser. The single HTML file contains the lessons, simulations, observing calendar, quizzes, star catalogue and fonts. No account, server or network connection is required. External reading links open separately.
 
-![The four courses in Polarlichter](courses-preview.png)
+![The four starting courses in Polarlichter](courses-preview.png)
 
 ## Courses
 
@@ -16,6 +16,20 @@ Each course has four lessons. Start with the physical idea, choose a prediction,
 | [Meteors & auroras](dist/index.html#courses/sky/1) | Fit seven meteor trails, investigate the uncertainty of their intersection, isolate an oxygen line and change the collision rate. |
 
 Open **Lesson 1 of 4** to choose any lesson. Skipping ahead gives no credit for the intervening lessons. **Worked problem & sources** contains a separate calculation and further reading. Use Tab and Shift+Tab to move, Enter to follow links, Enter or Space on buttons, arrow keys on sliders and Escape to dismiss the lesson menu or a dialog. The meteor crosshair also responds to arrows, with Shift for fine steps.
+
+## Unlocks and Finished
+
+The four courses above are available on first launch. Complete all four lessons of **any course level**, in any order, to see two choices. You can start a newly posted course or choose the next level of the same course. Both stay available. The [Finished tab](dist/index.html#finished) lists completed levels newest first, with links to review them and continue a subject. A review preserves credit and never creates a second release.
+
+| First-time finish | Newly available course | What you can measure |
+| --- | --- | --- |
+| 1 | Finding exoplanets | Fit a dip in starlight to a planet’s size, path and background light. |
+| 2 | Doppler spectroscopy | Match hydrogen lines, recover radial velocity and test a linear approximation. |
+| 3 | The cosmic distance ladder | Adjust Earth’s position, measure parallax and correct for extinction. |
+| 4 | Gravitational waves | Read a simulated chirp, vary the mass and estimate time to merger. |
+| 5 onward | Numbered case studies | Combine four experiments across subjects, starting with **A star in motion**. |
+
+Level 2 requires numerical answers with a 1% tolerance. Work in the units shown. Higher levels use more involved calculations and changing inputs. Case studies rotate through six themes, using reproducible numerical variants. Later levels revisit physical models and can repeat question formats. The app posts the next course locally, even offline. All material comes from the bundled lessons and calculations.
 
 ## 60-second demo
 
@@ -40,14 +54,19 @@ Open **Lesson 1 of 4** to choose any lesson. Skipping ahead gives no credit for 
 
 ## Local progress
 
-Courses store completed lesson IDs and the last active lesson per course in `polarlichter.courses.v1`. **Continue** reopens the lesson from its prediction. Individual instrument positions and tentative answers reset when leaving a lesson. Quizzes retain the previous solved IDs in `polarlichter.learn.v2`. An unavailable, unreadable or full store gives tab-only progress with a notice. Browser policies for local files vary, and moving the file or switching browser profiles can make prior progress unavailable.
+Courses store completed lesson IDs in completion order and the last active lesson per level in `polarlichter.courses.v1`. **Continue** reopens the lesson from its prediction. Individual instrument positions and tentative answers reset when leaving a lesson. Quizzes retain the previous solved IDs in `polarlichter.learn.v2`. An unavailable, unreadable or full store gives tab-only progress with a notice. Browser policies for local files vary, and moving the file or switching browser profiles can make prior progress unavailable.
 
-The three tabs replace the old guide, atlas and reporting replay. Old tab bookmarks return to Courses. This build leaves prior field notes and legacy quiz data untouched. It has no field-note viewer or editor. The previous interface is preserved in local Git history at `601d5f0`.
+The [progress reader](site/progress.ts) recognizes the four original course IDs and rebuilds releases from completed lessons, so earlier saves immediately unlock earned content. New IDs include the level, such as `gravity-2/1`. Individual lessons and partial courses stay out of Finished until the fourth distinct lesson passes.
+
+The four tabs replace the old guide, atlas and reporting replay. Old tab bookmarks return to Courses. This build leaves prior field notes and legacy quiz data untouched. It has no field-note viewer or editor. The previous interface is preserved in local Git history at `601d5f0`.
 
 ## Architecture and limitations
 
 - [Navigation](site/main.ts) selects one view by URL fragment and disposes of the previous instrument. [The curriculum](site/curriculum.ts) defines the questions, measurement checks, hints and explanations. [Courses](site/courses.ts) renders the index, manages progress and records completion only after the measurement and application both pass.
-- [Eight instruments](site/learn.ts) pair canvas or DOM models with readings, controls and sources. The light clock assumes constant relative velocity. [Ray tracing](site/schwarzschild.ts) uses a Schwarzschild spacetime and a thin disk with illustrative emission. The visible dark region depends on the emitting material and viewing geometry. See [Gralla, Holz & Wald](https://arxiv.org/abs/1906.00873).
+- The [catalogue](site/catalog.ts) assigns the next release and selects the lesson set by subject, level and case number. [Advanced lessons](site/advanced.ts) reuse the original controls with new tasks. Eight subjects have 32 first-level lessons across twelve interactive models.
+- [Transit fitting](site/exoplanets.ts) models circular disks, uniform stellar brightness and a straight crossing at constant speed. [Doppler spectroscopy](site/doppler.ts) assumes purely radial motion. Its [hydrogen lines](https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm) use rounded air wavelengths as nominal vacuum values.
+- [Parallax and chirp simulations](site/observatory.ts) illustrate [ESA’s distance scale](https://www.esa.int/pt/articles/about-us/directorates/science/gaia/cosmic-distances) and the [leading-order inspiral relation](https://dcc-llo.ligo.org/public/0126/P1600161/016/BBHBasicsANDPFullAuth.pdf#page=4). The first assumes a circular Earth orbit, a target on the ecliptic and a fixed background. The second uses normalized strain, omits spin and redshift, and extrapolates a formal merger time. Neither uses live observations.
+- [The original eight instruments](site/learn.ts) pair canvas or DOM models with readings, controls and sources. The light clock assumes constant relative velocity. [Ray tracing](site/schwarzschild.ts) uses a Schwarzschild spacetime and a thin disk with illustrative emission. The visible dark region depends on the emitting material and viewing geometry. See [Gralla, Holz & Wald](https://arxiv.org/abs/1906.00873).
 - Stellar evolutionary tracks are schematic snapshots of unequal duration. Portrait sizes are compressed. Visual magnitudes use the V band and omit interstellar extinction. Evolutionary luminosities cover all wavelengths. The catalogue favours nearby or intrinsically bright stars.
 - Planet separations are compressed on the orbit map. The Moon model advances uniformly through a 29.53-day cycle. **Now** compares it with the computed ephemeris. The meteor trails are simulated in normalized coordinates. The aurora shows approximate [emission heights](https://www.asc-csa.gc.ca/eng/astronomy/northern-lights/colours-of-northern-lights.asp) and competing rates. Emission probabilities and voluntary report counts cannot measure aurora brightness.
 - [Events](site/events.ts), the [night planner](site/planner.ts) and the [Jupiter model](site/jupiter.ts) share local astronomical calculations. [Quiz logic](site/study.ts) grades the [problem bank](site/questions.ts) independently of course progress.
@@ -60,14 +79,16 @@ Open the committed HTML directly to use the app. Development uses Python 3.11+ w
 ```sh
 npm test
 npm run test:optics
+npm run test:progress
 npm run build
 npm run test:browser
 ```
 
 - The 12 Python tests cover UTC bucketing, observation cohorts, duplicate or missing values, late reports, station validation and the star catalogue.
 - The optics suite checks capture, escape, critical orbits and disk intersections against independent calculations.
+- The [progress tests](tests/progress.mjs) simulate 60 successive levels and validate duplicate completions, mixed cases and malformed records.
 - The build runs strict TypeScript checking. Run it before browser tests, which exercise the bundled HTML using Playwright Core and an existing Google Chrome installation in offline mode.
-- [Events](tests/events.mjs), [quizzes](tests/quizzes.mjs), [instruments](tests/instruments.mjs) and [courses](tests/courses.mjs) cover navigation, keyboard use, desktop and emulated touch layouts, downloads, physical readings, all lesson completions and progress failure cases.
+- [Events](tests/events.mjs), [quizzes](tests/quizzes.mjs), [instruments](tests/instruments.mjs), [courses](tests/courses.mjs), [new subjects](tests/levels.mjs) and [progression](tests/progression.mjs) cover navigation, keyboard use, desktop and emulated touch layouts, downloads, physical readings, the 32 first-level lessons, 32 Level 2 numerical lessons, course releases and progress failure cases.
 - Optional `npm run preview` serves the built file at [127.0.0.1:8000](http://127.0.0.1:8000/). Stop with Ctrl+C. Rebuilding the app does not require re-downloading research data.
 
 ## Credits

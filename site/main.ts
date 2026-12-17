@@ -1,6 +1,6 @@
 import { setupEvents } from "./events";
 import { quizzes } from "./study";
-import { showCourses } from "./courses";
+import { showCourses, showFinished } from "./courses";
 
 const get = (id:string) => document.getElementById(id)!;
 const intro = document.querySelector<HTMLElement>(".intro")!;
@@ -23,7 +23,7 @@ for (const dialog of document.querySelectorAll("dialog")) {
 let dispose: (() => void) | undefined;
 function render() {
   const [tab,key="",step,phase] = location.hash.slice(1).split("/");
-  if (!["courses","events","quizzes"].includes(tab)) {
+  if (!["courses","finished","events","quizzes"].includes(tab)) {
     location.replace("#courses");
     return;
   }
@@ -41,7 +41,10 @@ function render() {
   }
   let focus:HTMLElement = title;
   if (schedule) events();
-  else if (tab === "quizzes") {
+  else if (tab === "finished") {
+    title.textContent = "Finished courses";
+    showFinished(root);
+  } else if (tab === "quizzes") {
     title.textContent = "Quizzes";
     quizzes(root,key);
     focus = root.querySelector<HTMLElement>("#studyPrompt") ?? title;
